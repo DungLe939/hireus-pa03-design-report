@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,9 +11,9 @@
   <script>
     (function () {
       try {
-        if (localStorage.getItem("hireus-pa03-theme") === "dark") {
-          document.documentElement.setAttribute("data-theme", "dark");
-        }
+        // Lần đầu mở PA03 dùng nền tối, các lần sau dùng lựa chọn riêng của báo cáo này.
+        const theme = localStorage.getItem("hireus-pa03-theme");
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
       } catch (_err) {
         /* Bỏ qua nếu trình duyệt chặn localStorage khi mở trực tiếp bằng file:// */
       }
@@ -22,7 +22,7 @@
 
   <style>
     /* =====================================================================
-       1. Biến màu giao diện Light-first, Dark Mode chuẩn tương phản & 5 cụm SVG
+       1. Biến màu giao diện sáng/tối theo PA02 & 5 cụm SVG
        ===================================================================== */
     :root {
       --bg-page: #f8fafc;
@@ -33,11 +33,13 @@
       --text-muted: #475569;
       --border: #e2e8f0;
       --border-strong: #cbd5e1;
-      --accent: #1d4ed8;
+      --accent: #0284c7;
       --accent-soft: #dbeafe;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-      --sidebar-w: 264px;
+      --text-heading: #0f172a;
+      --accent-indigo: #6366f1;
+      --page-glow: rgba(219, 234, 254, 0.6);
 
       /* Mã màu định danh 5 cụm khớp 100% với HireUS_Logical_ERD_Overview.svg */
       --c0: #0d9488;
@@ -65,21 +67,24 @@
       --nn-text: #334155;
       --nn-border: #cbd5e1;
 
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
     /* Chế độ Dark Mode: nâng tương phản chữ cụm & badge, giữ nền trắng cho sơ đồ và chữ ký */
     [data-theme="dark"] {
-      --bg-page: #0b1120;
-      --bg-surface: #111827;
-      --bg-subtle: #1e293b;
+      --bg-page: #070a11;
+      --text-heading: #f8fafc;
+      --accent-indigo: #818cf8;
+      --page-glow: rgba(30, 58, 138, 0.22);
+      --bg-surface: #0f172a;
+      --bg-subtle: #162032;
       --bg-callout: #172554;
-      --text-main: #e2e8f0;
+      --text-main: #cbd5e1;
       --text-muted: #94a3b8;
       --border: #1e293b;
       --border-strong: #334155;
-      --accent: #60a5fa;
+      --accent: #38bdf8;
       --accent-soft: #1e3a8a;
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
@@ -112,10 +117,10 @@
     body {
       margin: 0;
       font-family: var(--font-sans);
-      font-size: 14.8px;
-      line-height: 1.62;
+      font-size: 0.975rem;
+      line-height: 1.78;
       color: var(--text-main);
-      background: var(--bg-page);
+      background: radial-gradient(ellipse at top, var(--page-glow), transparent 60%) fixed, var(--bg-page);
     }
 
     body.lightbox-open { overflow: hidden; }
@@ -146,153 +151,276 @@
       transition: width 0.08s linear;
     }
 
-    /* =====================================================================
-       2. Bố cục 2 cột rộng (Sticky Sidebar + Reading Canvas 1240px cho ảnh lớn)
-       ===================================================================== */
-    .layout-shell { display: flex; min-height: 100vh; }
-
-    #sidebar {
-      width: var(--sidebar-w);
-      flex-shrink: 0;
+    /* Thanh điều hướng, tiêu đề học thuật và khối thông tin dùng cùng bố cục với PA01, PA02. */
+    .topbar {
       position: sticky;
       top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      background: var(--bg-surface);
-      border-right: 1px solid var(--border);
-      padding: 18px 14px;
-    }
-
-    #mobile-topbar { display: none; }
-    #mobile-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 1050;
-      background: rgba(15, 23, 42, 0.45);
-    }
-    #mobile-backdrop.open { display: block; }
-
-    .main-canvas {
-      flex: 1;
-      min-width: 0;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 28px 32px 68px;
-    }
-
-    .sb-brand {
-      padding-bottom: 12px;
-      margin-bottom: 12px;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(11, 15, 25, 0.88);
       border-bottom: 1px solid var(--border);
+      transition: all 0.25s ease;
     }
-    .sb-brand-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
-    .sb-brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .sb-actions { display: flex; gap: 6px; margin-bottom: 14px; }
-    .sb-btn {
-      flex: 1;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+
+    [data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
     }
-    .sb-btn:hover { border-color: var(--accent); }
-    .sb-btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-    .sb-btn-primary:hover { filter: brightness(1.06); }
-    .sb-nav { display: flex; flex-direction: column; gap: 2px; }
-    .sb-link {
-      display: block;
-      padding: 5px 8px;
+
+    .topbar-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-heading);
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-title .brand-logo {
+      width: 26px;
+      height: 26px;
       border-radius: 6px;
-      font-size: 12.8px;
-      color: var(--text-muted);
-      border-left: 2px solid transparent;
-      line-height: 1.4;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
     }
-    .sb-link:hover { background: var(--bg-subtle); text-decoration: none; color: var(--text-main); }
-    .sb-link.lvl-2 { font-weight: 600; color: var(--text-main); margin-top: 6px; }
-    .sb-link.lvl-3 { padding-left: 16px; font-size: 12.2px; }
-    .sb-link.active {
+
+    .topbar-title span.doc-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
       background: var(--accent-soft);
       color: var(--accent);
-      border-left-color: var(--accent);
-      font-weight: 600;
+      border: 1px solid var(--border-strong);
     }
 
-    /* =====================================================================
-       3. Khối bìa học thuật, KPI Strip & Thanh nhảy nhanh 10 sơ đồ
-       ===================================================================== */
-    .cover-banner {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-top: 5px solid var(--accent);
-      border-radius: 14px;
-      padding: 24px 28px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 24px;
-    }
-    .cover-top-row {
+    .topbar-nav {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .cover-badge {
-      font-size: 11.5px;
+
+    .topbar-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      white-space: nowrap !important;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+      background: var(--bg-subtle);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.45);
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 36px;
+      margin-bottom: 40px;
+    }
+
+    .header-institution {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .badge-uni {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 3px 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 12px;
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
+      border: 1px solid var(--border-strong);
     }
-    .cover-version { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
-    .cover-subtitle { margin: 0 0 2px; font-size: 13.5px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.02em; }
-    .cover-title { margin: 0 0 16px; font-size: 25px; line-height: 1.25; }
 
+    .badge-dept {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    h1.main-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1.5;
+      letter-spacing: -0.025em;
+      /* Dùng màu chữ đặc để hiển thị rõ dấu tiếng Việt. */
+      color: var(--text-heading);
+      margin-bottom: 12px;
+    }
+
+    .sub-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    /* Nhóm thông tin học phần và nhóm thực hiện như PA02. */
     .meta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .meta-item {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 11px;
-    }
-    .meta-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-    .meta-value { font-size: 13px; font-weight: 500; }
-
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .kpi-card {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 10px;
-      text-align: center;
+      padding: 20px 24px;
+      margin-top: 24px;
     }
-    .kpi-num { display: block; font-size: 20px; font-weight: 800; color: var(--accent); line-height: 1.2; }
-    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .meta-value small {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+
+    /* Trang tài liệu nằm giữa màn hình, mục lục nổi mở khi người đọc cần chuyển mục. */
+    .layout-shell { max-width: 1100px; margin: 32px auto 60px; padding: 0 20px; }
+    .main-canvas {
+      min-width: 0;
+      padding: 56px 64px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .outline { position: fixed; left: 16px; top: 76px; z-index: 99; }
+    .outline summary, .quick-directory summary { color: var(--accent); font-weight: 700; cursor: pointer; }
+    .outline summary {
+      width: max-content; border-radius: 99px; padding: 6px 14px;
+      border: 1px solid var(--border-strong); background: var(--bg-surface); box-shadow: var(--shadow-sm);
+    }
+    .outline:not([open]) .sb-nav { display: none; }
+    .sb-nav {
+      position: absolute; top: calc(100% + 6px); left: 0;
+      width: min(320px, calc(100vw - 32px)); max-height: min(70vh, 580px); overflow-y: auto;
+      padding: 10px; border: 1px solid var(--border-strong); border-radius: 14px;
+      background: var(--bg-surface); box-shadow: var(--shadow-md);
+    }
+    .sb-link { display: block; padding: 5px 10px; color: var(--text-muted); line-height: 1.45; border-radius: 6px; }
+    .sb-link.lvl-2 { font-weight: 700; color: var(--text-heading); }
+    .sb-link.lvl-3 { padding-left: 20px; font-size: 0.83rem; }
+    .sb-link:hover, .sb-link.active { color: var(--accent); background: var(--accent-soft); }
+    .quick-directory { margin: 16px 0 0; font-size: 0.86rem; }
     /* Thanh nhảy nhanh tới 10 sơ đồ (JS sinh động) */
     .quick-diagram-bar {
       display: flex;
@@ -302,12 +430,6 @@
       margin-top: 14px;
       padding-top: 14px;
       border-top: 1px dashed var(--border-strong);
-    }
-    .quick-diagram-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-right: 4px;
     }
     .quick-chip {
       font-size: 12px;
@@ -338,15 +460,14 @@
     .inline-toc-card ul { margin: 3px 0 6px; padding-left: 20px; }
     .inline-toc-card li { margin: 3px 0; }
 
-    .anchor-target { display: block; position: relative; top: -18px; visibility: hidden; height: 0; }
+    .anchor-target { display: block; height: 0; scroll-margin-top: 72px; }
 
-    h2 {
-      font-size: 20px;
-      margin: 28px 0 12px;
-      padding-bottom: 6px;
-      border-bottom: 2px solid var(--accent);
-    }
-    h3 { font-size: 17px; margin: 22px 0 10px; }
+    /* Tiêu đề lớn có vạch màu ở đầu dòng, tiêu đề con dùng màu nhấn như PA02. */
+    h2 { display: flex; align-items: center; gap: 12px; font-size: 1.45rem; line-height: 1.4;
+      color: var(--text-heading); margin: 40px 0 22px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    h2::before { content: ""; flex: 0 0 5px; height: 22px; border-radius: 3px;
+      background: linear-gradient(var(--accent), var(--accent-indigo)); }
+    h3 { font-size: 1.18rem; margin: 32px 0 16px; color: var(--accent); }
     h4 { font-size: 15px; margin: 18px 0 8px; }
     hr.section-divider { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
 
@@ -521,17 +642,22 @@
       box-shadow: var(--shadow-sm);
       margin-bottom: 14px;
     }
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 13.3px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.915rem; }
     table.data-table th {
       background: var(--bg-subtle);
       color: var(--text-main);
       font-weight: 700;
       text-align: left;
-      padding: 9px 11px;
+      padding: 13px 16px;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
       border-bottom: 1px solid var(--border-strong);
       white-space: nowrap;
     }
-    table.data-table td { padding: 7px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    /* Xen màu nhẹ để dễ lần theo từng hàng khi đọc bảng dài. */
+    table.data-table tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--bg-surface) 70%, var(--bg-subtle)); }
     table.data-table tbody tr:last-child td { border-bottom: 0; }
     table.data-table tbody tr:hover { background: var(--bg-subtle); }
 
@@ -638,35 +764,39 @@
     /* =====================================================================
        7. Responsive Mobile (< 1024px) & In PDF A4 (ép nền sáng, bung đủ 27 bảng)
        ===================================================================== */
-    @media (max-width: 1023px) {
-      .layout-shell { flex-direction: column; }
-      #mobile-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        position: sticky;
-        top: 0;
-        z-index: 1000;
-        background: var(--bg-surface);
-        border-bottom: 1px solid var(--border);
-        padding: 10px 16px;
+    /* Khi mép trang hẹp, đưa nút mục lục vào thanh điều hướng để không che tài liệu. */
+    @media (max-width: 1260px) {
+      .outline { position: relative; inset: auto; }
+      .outline summary { box-shadow: none; }
+      .outline .sb-nav { left: 0; width: min(320px, 80vw); }
+    }
+    @media (max-width: 960px) {
+      .topbar-nav { display: none; }
+      .main-canvas { padding: 32px 20px; }
+      .layout-shell { margin-top: 18px; padding: 0 12px; }
+    }
+    @media (max-width: 640px) {
+      /* Khung co giãn dành chỗ cho mục lục và hai nút trên màn hình nhỏ. */
+      .topbar-content {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+        position: relative; padding: 0 8px; gap: 6px;
       }
-      #sidebar {
-        position: fixed;
-        left: 0;
-        top: 49px;
-        bottom: 0;
-        height: auto;
-        z-index: 1100;
-        transform: translateX(-100%);
-        transition: transform 0.2s ease;
-        box-shadow: var(--shadow-md);
-      }
-      #sidebar.open { transform: translateX(0); }
-      .main-canvas { padding: 18px 14px 48px; }
-      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      table.db-schema-table td:nth-child(1),
-      table.db-schema-table td:nth-child(2) { width: auto; }
+      .topbar-title { min-width: 0; font-size: 0.83rem; white-space: nowrap; }
+      .topbar-title .brand-logo { flex: none; }
+      .topbar-title .doc-tag { display: none; }
+      .topbar-title, .topbar-actions { gap: 4px; }
+      .outline { position: static; }
+      .outline .sb-nav { position: absolute; left: 8px; top: 54px; }
+      .outline summary, .btn { font-size: 0.75rem; padding: 5px 8px; }
+      .meta-grid { grid-template-columns: 1fr; padding: 14px; }
+      .main-canvas { padding: 24px 14px; }
+      .layout-shell { padding: 0 6px; }
+      h1.main-title { font-size: 1.7rem; }
+      .db-search-input { min-width: 0; max-width: 100%; }
+    }
+    /* Trên điện thoại nhỏ ưu tiên nút thao tác, dùng biểu tượng H để nhận diện báo cáo. */
+    @media (max-width: 360px) {
+      .topbar-title > span:nth-child(2) { display: none; }
     }
 
     @media print {
@@ -674,6 +804,7 @@
 
       /* Ép về bảng màu nền trắng chữ đậm khi in kể cả lúc người dùng đang bật Dark Mode */
       :root, [data-theme="dark"] {
+        --text-heading: #0f172a;
         --bg-page: #ffffff;
         --bg-surface: #ffffff;
         --bg-subtle: #f8fafc;
@@ -682,7 +813,7 @@
         --text-muted: #475569;
         --border: #cbd5e1;
         --border-strong: #94a3b8;
-        --accent: #1d4ed8;
+        --accent: #0284c7;
         --accent-soft: #dbeafe;
         --c0-label: #0f766e;
         --c1-label: #15803d;
@@ -704,13 +835,15 @@
       }
 
       body { background: #ffffff !important; color: #0f172a !important; font-size: 10.5pt; }
-      #sidebar, #mobile-topbar, #mobile-backdrop, #reading-progress,
+      .topbar, .quick-directory, #reading-progress,
       .toolbar-tabs, .db-filter-bar, .db-empty-state, .quick-diagram-bar,
       .diagram-zoom-hint, .lightbox-overlay, summary.cluster-heading::after {
         display: none !important;
       }
-      .main-canvas { max-width: 100%; padding: 0; margin: 0; }
-      .cover-banner { box-shadow: none; break-after: page; }
+      .layout-shell, .main-canvas { max-width: 100%; padding: 0; margin: 0; border: 0; box-shadow: none; }
+      .header { break-after: page; }
+      .header .meta-value, h2, .main-title { color: #0f172a; }
+      .meta-grid { break-inside: avoid; }
       .inline-toc-card { box-shadow: none; }
       .cluster-diagrams figure,
       .cluster-diagrams figure.is-hidden,
@@ -735,45 +868,46 @@
   <!-- Thanh tiến độ đọc phía trên màn hình -->
   <div id="reading-progress" aria-hidden="true"></div>
 
-  <!-- Thanh điều hướng di động và lớp nền mờ khi mở ngăn kéo mục lục -->
-  <div id="mobile-topbar"></div>
-  <div id="mobile-backdrop" aria-hidden="true"></div>
+  <!-- Thanh điều hướng dùng cấu trúc của PA02, liên kết đến bốn phần của PA03. -->
+  <header class="topbar">
+    <div class="topbar-content">
+      <div class="topbar-title"><span class="brand-logo" aria-hidden="true">H</span><span>HireUS Tools</span>
+        <span class="doc-tag">Nhóm 02 · Tài liệu thiết kế</span>
+      </div>
+      <details class="outline" id="outline">
+        <summary>Mục lục</summary>
+        <nav class="sb-nav" id="outline-list" aria-label="Mục lục chi tiết"></nav>
+      </details>
+      <nav class="topbar-nav" aria-label="Các phần chính">
+        <a class="nav-link" href="#bang-danh-gia-thanh-vien">1. Đánh giá</a>
+        <a class="nav-link" href="#mo-hinh-quan-niem">2. Mô hình</a>
+        <a class="nav-link" href="#thiet-ke-kien-truc">3. Kiến trúc</a>
+        <a class="nav-link" href="#thiet-ke-du-lieu">4. Dữ liệu</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" id="theme-toggle-btn" type="button" aria-label="Đổi chế độ sáng tối">Sáng / tối</button>
+        <button class="btn btn-primary" id="print-btn" type="button">Xuất PDF</button>
+      </div>
+    </div>
+  </header>
 
   <div class="layout-shell">
-    <!-- Sidebar mục lục cố định bên trái (JS tự sinh danh mục & ScrollSpy) -->
-    <aside id="sidebar" aria-label="Mục lục tài liệu">
-      <div id="sidebar-root"></div>
-    </aside>
-
-    <!-- Khung nội dung chính Visual-First đồng bộ 1:1 với Design_Report.md -->
     <main class="main-canvas" id="main-content">
-
-      <!-- Khối bìa học thuật, thông tin báo cáo, chỉ số tóm tắt & thanh nhảy nhanh 10 sơ đồ -->
-      <header class="cover-banner" id="top">
-        <div class="cover-top-row">
-          <span class="cover-badge">NHẬP MÔN CÔNG NGHỆ PHẦN MỀM · PA03</span>
-          <span class="cover-version">Phiên bản 1.0 · 05/12/2026</span>
+      <!-- Bìa theo mẫu PA02, dùng thông tin học phần và phiên bản đã duyệt của PA03. -->
+      <header class="header" id="top">
+        <div class="header-institution">
+          <span class="badge-uni">Đại học Khoa học Tự nhiên, ĐHQG-HCM</span>
+          <span class="badge-dept">Khoa Công nghệ Thông tin</span>
         </div>
-        <p class="cover-subtitle">NHẬP MÔN CÔNG NGHỆ PHẦN MỀM</p>
-        <h1 class="cover-title">TÀI LIỆU THIẾT KẾ — NỀN TẢNG HIREUS TOOLS</h1>
+        <h1 class="main-title">TÀI LIỆU THIẾT KẾ</h1>
+        <div class="sub-title">NỀN TẢNG HIREUS TOOLS · NHÓM 02</div>
         <div class="meta-grid">
-          <div class="meta-item"><span class="meta-label">Môn</span><span class="meta-value">Nhập môn Công nghệ Phần mềm (Introduction to Software Engineering)</span></div>
-          <div class="meta-item"><span class="meta-label">Trường</span><span class="meta-value">Đại học Khoa học Tự nhiên, ĐHQG-HCM</span></div>
-          <div class="meta-item"><span class="meta-label">Giảng viên thực hành (GVTH)</span><span class="meta-value">Thầy Ngô Ngọc Đăng Khoa</span></div>
-          <div class="meta-item"><span class="meta-label">Giảng viên lý thuyết (GVLT)</span><span class="meta-value">Thầy Phạm Minh Tuấn</span></div>
-          <div class="meta-item"><span class="meta-label">Nhóm thực hiện</span><span class="meta-value">Nhóm 02</span></div>
-          <div class="meta-item"><span class="meta-label">Đợt báo cáo</span><span class="meta-value">PA03 — Tài liệu thiết kế (Design Report)</span></div>
-          <div class="meta-item"><span class="meta-label">Phiên bản</span><span class="meta-value">1.0 — Cập nhật 05/12/2026</span></div>
+          <div class="meta-item"><span class="meta-label">Môn học</span><span class="meta-value">Nhập môn Công nghệ Phần mềm<br><small>Introduction to Software Engineering</small></span></div>
+          <div class="meta-item"><span class="meta-label">Giảng viên hướng dẫn</span><span class="meta-value">Thầy Ngô Ngọc Đăng Khoa (GVTH)<br>Thầy Phạm Minh Tuấn (GVLT)</span></div>
+          <div class="meta-item"><span class="meta-label">Nhóm thực hiện</span><span class="meta-value">Nhóm 02<br><small>Võ Minh Khoa, Võ Nguyễn Việt Hoàng, Đỗ Chí Cao, Lê Tấn Dũng</small></span></div>
+          <div class="meta-item"><span class="meta-label">Đợt báo cáo</span><span class="meta-value">PA03 — Tài liệu thiết kế (Design Report)<br><small>Phiên bản 1.0 · 05/12/2026</small></span></div>
         </div>
-        <div class="kpi-strip" aria-label="Tổng quan tài liệu thiết kế">
-          <div class="kpi-card"><span class="kpi-num">10</span><span class="kpi-label">Sơ đồ thiết kế</span></div>
-          <div class="kpi-card"><span class="kpi-num">25</span><span class="kpi-label">Thực thể EER</span></div>
-          <div class="kpi-card"><span class="kpi-num">27</span><span class="kpi-label">Bảng 3NF</span></div>
-          <div class="kpi-card"><span class="kpi-num">34</span><span class="kpi-label">Liên kết</span></div>
-          <div class="kpi-card"><span class="kpi-num">5</span><span class="kpi-label">Cụm phân hệ</span></div>
-        </div>
-        <!-- Thanh nhảy nhanh tới 10 sơ đồ sẽ được JS gắn vào đây -->
-        <div id="quick-diagram-slot"></div>
+        <details class="quick-directory"><summary>Xem nhanh 10 sơ đồ</summary><div id="quick-diagram-slot"></div></details>
       </header>
 
       <!-- Mục lục nội bộ đồng bộ 1:1 với Design_Report.md -->
@@ -785,14 +919,21 @@
       <!-- Toàn bộ 4 mục nội dung thiết kế theo đúng Design_Report.md -->
       <span id="bang-danh-gia-thanh-vien" class="anchor-target"></span>
       <h2>1. BẢNG ĐÁNH GIÁ THÀNH VIÊN</h2>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th style="text-align:center">STT</th><th style="text-align:center">MSSV</th><th>Họ và Tên</th><th style="text-align:center">% Đóng góp (Tối đa 100%)</th><th style="text-align:center">Chữ ký</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:center">24120194</td><td><strong>Võ Minh Khoa</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><img src="./images/chu_ky/Khoa.jpg" height="40" alt="Chữ ký Võ Minh Khoa" /></td></tr><tr><td style="text-align:center">2</td><td style="text-align:center">24120249</td><td><strong>Võ Nguyễn Việt Hoàng</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><img src="./images/chu_ky/Hoang.png" height="40" alt="Chữ ký Võ Nguyễn Việt Hoàng" /></td></tr><tr><td style="text-align:center">3</td><td style="text-align:center">24120270</td><td><strong>Đỗ Chí Cao</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><img src="./images/chu_ky/Cao.png" height="40" alt="Chữ ký Đỗ Chí Cao" /></td></tr><tr><td style="text-align:center">4</td><td style="text-align:center">24120290</td><td><strong>Lê Tấn Dũng</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><img src="./images/chu_ky/Dung.jpg" height="40" alt="Chữ ký Lê Tấn Dũng" /></td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th style="text-align:center">STT</th><th style="text-align:center">MSSV</th><th>Họ và Tên</th><th style="text-align:center">% Đóng góp (Tối đa 100%)</th><th style="text-align:center">Chữ ký</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:center">24120194</td><td><strong>Võ Minh Khoa</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><img src="./images/chu_ky/Khoa.jpg" height="40" alt="Chữ ký Võ Minh Khoa" /></td></tr>
+          <tr><td style="text-align:center">2</td><td style="text-align:center">24120249</td><td><strong>Võ Nguyễn Việt Hoàng</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><img src="./images/chu_ky/Hoang.png" height="40" alt="Chữ ký Võ Nguyễn Việt Hoàng" /></td></tr>
+          <tr><td style="text-align:center">3</td><td style="text-align:center">24120270</td><td><strong>Đỗ Chí Cao</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><img src="./images/chu_ky/Cao.png" height="40" alt="Chữ ký Đỗ Chí Cao" /></td></tr>
+          <tr><td style="text-align:center">4</td><td style="text-align:center">24120290</td><td><strong>Lê Tấn Dũng</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><img src="./images/chu_ky/Dung.jpg" height="40" alt="Chữ ký Lê Tấn Dũng" /></td></tr></tbody></table></div>
       <hr class="section-divider">
       <span id="mo-hinh-quan-niem" class="anchor-target"></span>
       <h2>2. MÔ HÌNH QUAN NIỆM</h2>
       <p>Để dễ triển khai nhóm sử dụng sơ đồ thực thể – kết hợp mở rộng (Enhanced Entity–Relationship) dưới đây thể hiện các thực thể chính của HireUS Tools và mối liên hệ giữa chúng trong các phân hệ. Sơ đồ sử dụng ký hiệu của Elmasri và Navathe.</p>
       <figure class="diagram-card" id="diag-eer" data-quick-label="1. EER (25 thực thể)"><div class="diagram-stage" tabindex="0" role="button" aria-label="Phóng to sơ đồ: Sơ đồ mô hình quan niệm EER theo ký hiệu Elmasri &amp; Navathe — HireUS Tools"><img src="./images/EER/HireUS_Conceptual_EER.png" alt="Sơ đồ mô hình quan niệm EER theo ký hiệu Elmasri &amp; Navathe — HireUS Tools"></div><figcaption>Sơ đồ mô hình quan niệm EER theo ký hiệu Elmasri &amp; Navathe — HireUS Tools</figcaption></figure>
       <blockquote class="callout-box"><p><em>Sơ đồ gốc trên FigJam:</em> <a href="https://www.figma.com/board/5cjp7B1PKDux0HeXxEEoPI/System-Flow?node-id=44-1032&amp;t=4aRf5NCTwGvMw6wl-1" target="_blank" rel="noopener noreferrer">HireUS Tools — Sơ đồ EER</a></p></blockquote>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th>Phân hệ</th><th>Thực thể trên sơ đồ</th><th>Lý do thiết kế</th></tr></thead><tbody><tr><td><strong>Nền tảng chung</strong></td><td><code>users</code>, <code>user_profiles</code> <em>(thực thể yếu)</em></td><td>Bốn phân hệ dùng chung tài khoản. Người dùng có thể bổ sung hồ sơ năng lực khi cần.</td></tr><tr><td><strong>CV Builder &amp; SeekerBot</strong></td><td><code>cv_templates</code>, <code>cvs</code>, <code>cv_documents</code> <em>(thực thể yếu)</em>, <code>user_achievements</code></td><td>Tách danh sách CV khỏi nội dung chi tiết để dễ quản lý. Mẫu và thành tựu có thể dùng lại cho nhiều CV.</td></tr><tr><td><strong>Job Matching &amp; Skill Gap</strong></td><td><code>uploaded_cvs</code>, <code>cv_snapshots</code>, <code>uploaded_jds</code>, <code>job_descriptions</code>, <code>matching_analyses</code>, <code>matching_results</code> <em>(thực thể yếu)</em>, <code>matching_requirements</code>, <code>requirement_conditions</code>, <code>cv_evidences</code>, <code>skill_gap_recommendations</code>, <code>recommended_links</code></td><td>Lưu bản sao CV và JD để xem lại dữ liệu đã đối chiếu. Chỉ lưu kết quả sau khi xác nhận và ghi rõ bằng chứng cho từng điều kiện khi có.</td></tr><tr><td><strong>Job Tracking</strong></td><td><code>job_sources</code>, <code>job_opportunities</code>, <code>notifications</code></td><td>Dùng chung nguồn và tin tuyển dụng để tránh trùng lặp. Mỗi người có danh sách theo dõi, tin đã lưu và thông báo riêng. Hạn nộp được kiểm tra khi xem tin.</td></tr><tr><td><strong>Voice Mock Interview</strong></td><td><code>interview_question_providers</code>, <code>interview_questions</code>, <code>interview_sessions</code>, <code>interview_turns</code>, <code>interview_reports</code> <em>(thực thể yếu)</em></td><td>Dùng lại ngân hàng câu hỏi cho nhiều phiên. Lưu các lượt hỏi đáp riêng để có thể tạo lại báo cáo khi gặp lỗi.</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Phân hệ</th><th>Thực thể trên sơ đồ</th><th>Lý do thiết kế</th></tr></thead><tbody><tr><td><strong>Nền tảng chung</strong></td><td><code>users</code>, <code>user_profiles</code> <em>(thực thể yếu)</em></td><td>Bốn phân hệ dùng chung tài khoản. Người dùng có thể bổ sung hồ sơ năng lực khi cần.</td></tr>
+          <tr><td><strong>CV Builder &amp; SeekerBot</strong></td><td><code>cv_templates</code>, <code>cvs</code>, <code>cv_documents</code> <em>(thực thể yếu)</em>, <code>user_achievements</code></td><td>Tách danh sách CV khỏi nội dung chi tiết để dễ quản lý. Mẫu và thành tựu có thể dùng lại cho nhiều CV.</td></tr>
+          <tr><td><strong>Job Matching &amp; Skill Gap</strong></td><td><code>uploaded_cvs</code>, <code>cv_snapshots</code>, <code>uploaded_jds</code>, <code>job_descriptions</code>, <code>matching_analyses</code>, <code>matching_results</code> <em>(thực thể yếu)</em>, <code>matching_requirements</code>, <code>requirement_conditions</code>, <code>cv_evidences</code>, <code>skill_gap_recommendations</code>, <code>recommended_links</code></td><td>Lưu bản sao CV và JD để xem lại dữ liệu đã đối chiếu. Chỉ lưu kết quả sau khi xác nhận và ghi rõ bằng chứng cho từng điều kiện khi có.</td></tr>
+          <tr><td><strong>Job Tracking</strong></td><td><code>job_sources</code>, <code>job_opportunities</code>, <code>notifications</code></td><td>Dùng chung nguồn và tin tuyển dụng để tránh trùng lặp. Mỗi người có danh sách theo dõi, tin đã lưu và thông báo riêng. Hạn nộp được kiểm tra khi xem tin.</td></tr>
+          <tr><td><strong>Voice Mock Interview</strong></td><td><code>interview_question_providers</code>, <code>interview_questions</code>, <code>interview_sessions</code>, <code>interview_turns</code>, <code>interview_reports</code> <em>(thực thể yếu)</em></td><td>Dùng lại ngân hàng câu hỏi cho nhiều phiên. Lưu các lượt hỏi đáp riêng để có thể tạo lại báo cáo khi gặp lỗi.</td></tr></tbody></table></div>
       <hr class="section-divider">
       <span id="thiet-ke-kien-truc" class="anchor-target"></span>
       <h2>3. THIẾT KẾ KIẾN TRÚC</h2>
@@ -813,19 +954,28 @@
       <p>Đi sâu vào cấu trúc phần mềm bên trong, sơ đồ kiến trúc phân tầng dưới đây làm rõ vai trò của từng tầng và ba lớp xử lý trong máy chủ <code>NestJS</code>.</p>
       <figure class="diagram-card" id="diag-layered" data-quick-label="4. Kiến trúc phân tầng"><div class="diagram-stage" tabindex="0" role="button" aria-label="Phóng to sơ đồ: Kiến trúc phân tầng logic 3-Tier / 3-Layer NestJS của HireUS Tools"><img src="./images/architecture/HireUS_System_Architecture_Layered.png" alt="Kiến trúc phân tầng logic 3-Tier / 3-Layer NestJS của HireUS Tools"></div><figcaption>Kiến trúc phân tầng logic 3-Tier / 3-Layer NestJS của HireUS Tools</figcaption></figure>
       <blockquote class="callout-box"><p><em>Sơ đồ gốc trên FigJam:</em> <a href="https://www.figma.com/board/5cjp7B1PKDux0HeXxEEoPI/System-Flow?node-id=262-6807" target="_blank" rel="noopener noreferrer">HireUS Tools — Kiến trúc phân tầng</a></p></blockquote>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th>Mô hình kiến trúc</th><th>Áp dụng trong HireUS Tools</th><th>Mục tiêu chính</th></tr></thead><tbody><tr><td><strong>Multi-tier Client–Server</strong></td><td>Next.js phụ trách giao diện trên trình duyệt, NestJS xử lý yêu cầu, còn Supabase hoặc PostgreSQL cục bộ lưu dữ liệu. Các dịch vụ AI và RAG dùng FastAPI và Qdrant chạy trên Kaggle.</td><td>Giữ khóa bí mật ở phía máy chủ, kiểm soát xác thực và giảm tải cho trình duyệt khi xử lý AI hoặc âm thanh.</td></tr><tr><td><strong>3-Layer Modular Monolith</strong></td><td>Mỗi phân hệ trong NestJS có ba lớp. Lớp Presentation tiếp nhận và kiểm tra yêu cầu. Lớp Business Logic xử lý nghiệp vụ và tính điểm. Lớp Data Access &amp; Ports phụ trách truy xuất dữ liệu và kết nối với dịch vụ bên ngoài.</td><td>Dễ phân công theo từng phân hệ và có thể thay mô hình AI hoặc nguồn dữ liệu mà không cần sửa giao diện.</td></tr><tr><td><strong>Shared Repository + RLS</strong></td><td>Bốn phân hệ dùng chung cơ sở dữ liệu PostgreSQL, trong đó có các bảng <code>users</code> và <code>cvs</code>, cùng hai kho tệp riêng tư <code>cv-uploads</code> và <code>jd-uploads</code>. Quyền truy cập dữ liệu được kiểm soát theo từng dòng bằng RLS.</td><td>Các phân hệ có thể dùng lại hồ sơ và CV. Mỗi phiên vẫn giữ bản chụp dữ liệu đã dùng tại thời điểm thực hiện.</td></tr><tr><td><strong>Pipe and Filter</strong></td><td>Khi đối chiếu CV với mô tả công việc (JD) hoặc phỏng vấn bằng giọng nói, hệ thống tiếp nhận đầu vào rồi trích xuất thông tin hoặc nhận dạng giọng nói. Sau khi người dùng xác nhận dữ liệu, hệ thống mới chấm điểm và tổng hợp kết quả.</td><td>Có thể kiểm tra dữ liệu sau từng bước và giữ lại phần đã xử lý nếu bước tiếp theo gặp lỗi.</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Mô hình kiến trúc</th><th>Áp dụng trong HireUS Tools</th><th>Mục tiêu chính</th></tr></thead><tbody><tr><td><strong>Multi-tier Client–Server</strong></td><td>Next.js phụ trách giao diện trên trình duyệt, NestJS xử lý yêu cầu, còn Supabase hoặc PostgreSQL cục bộ lưu dữ liệu. Các dịch vụ AI và RAG dùng FastAPI và Qdrant chạy trên Kaggle.</td><td>Giữ khóa bí mật ở phía máy chủ, kiểm soát xác thực và giảm tải cho trình duyệt khi xử lý AI hoặc âm thanh.</td></tr>
+          <tr><td><strong>3-Layer Modular Monolith</strong></td><td>Mỗi phân hệ trong NestJS có ba lớp. Lớp Presentation tiếp nhận và kiểm tra yêu cầu. Lớp Business Logic xử lý nghiệp vụ và tính điểm. Lớp Data Access &amp; Ports phụ trách truy xuất dữ liệu và kết nối với dịch vụ bên ngoài.</td><td>Dễ phân công theo từng phân hệ và có thể thay mô hình AI hoặc nguồn dữ liệu mà không cần sửa giao diện.</td></tr>
+          <tr><td><strong>Shared Repository + RLS</strong></td><td>Bốn phân hệ dùng chung cơ sở dữ liệu PostgreSQL, trong đó có các bảng <code>users</code> và <code>cvs</code>, cùng hai kho tệp riêng tư <code>cv-uploads</code> và <code>jd-uploads</code>. Quyền truy cập dữ liệu được kiểm soát theo từng dòng bằng RLS.</td><td>Các phân hệ có thể dùng lại hồ sơ và CV. Mỗi phiên vẫn giữ bản chụp dữ liệu đã dùng tại thời điểm thực hiện.</td></tr>
+          <tr><td><strong>Pipe and Filter</strong></td><td>Khi đối chiếu CV với mô tả công việc (JD) hoặc phỏng vấn bằng giọng nói, hệ thống tiếp nhận đầu vào rồi trích xuất thông tin hoặc nhận dạng giọng nói. Sau khi người dùng xác nhận dữ liệu, hệ thống mới chấm điểm và tổng hợp kết quả.</td><td>Có thể kiểm tra dữ liệu sau từng bước và giữ lại phần đã xử lý nếu bước tiếp theo gặp lỗi.</td></tr></tbody></table></div>
       <hr class="section-divider">
       <span id="mau-thiet-ke-dac-biet" class="anchor-target"></span>
       <h3>3.4. Mẫu thiết kế (Design Patterns) và cơ chế đặc biệt</h3>
       <p>Theo các luồng xử lý (workflow) và sơ đồ kiến trúc của hệ thống, HireUS Tools áp dụng các mẫu thiết kế và cơ chế đặc biệt sau:</p>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th>Mẫu thiết kế / Cơ chế</th><th>Cách áp dụng</th><th>Lợi ích</th></tr></thead><tbody><tr><td><strong>Adapter &amp; Strategy (Plug-in)</strong></td><td>Tách phần kết nối dịch vụ AI, công cụ giọng nói và nguồn tuyển dụng khỏi mã nghiệp vụ.</td><td>Dễ thay dịch vụ và dùng bộ giả lập khi kiểm thử.</td></tr><tr><td><strong>Chấm điểm theo công thức cố định và RAG với Qdrant</strong></td><td>AI trích xuất thông tin, máy chủ tính điểm theo công thức cố định, còn Qdrant cung cấp tài liệu học tập.</td><td>Cùng dữ liệu chấm cho cùng điểm. Tài liệu đề xuất có nguồn để tra cứu.</td></tr><tr><td><strong>Xác nhận của người dùng (Human-in-the-Loop)</strong></td><td>Người dùng kiểm tra và xác nhận thông tin đã trích xuất trước khi hệ thống chấm điểm CV so với mô tả công việc.</td><td>Hạn chế lỗi trích xuất ảnh hưởng đến điểm chính thức.</td></tr><tr><td><strong>Triển khai mô hình AI trên Kaggle</strong></td><td>Mô hình chạy trên Kaggle và được cung cấp dưới dạng API bằng FastAPI. Backend NestJS gọi API để gửi dữ liệu và nhận kết quả.</td><td>Tách phần chạy mô hình khỏi backend NestJS và tận dụng tài nguyên tính toán của Kaggle.</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Mẫu thiết kế / Cơ chế</th><th>Cách áp dụng</th><th>Lợi ích</th></tr></thead><tbody><tr><td><strong>Adapter &amp; Strategy (Plug-in)</strong></td><td>Tách phần kết nối dịch vụ AI, công cụ giọng nói và nguồn tuyển dụng khỏi mã nghiệp vụ.</td><td>Dễ thay dịch vụ và dùng bộ giả lập khi kiểm thử.</td></tr>
+          <tr><td><strong>Chấm điểm theo công thức cố định và RAG với Qdrant</strong></td><td>AI trích xuất thông tin, máy chủ tính điểm theo công thức cố định, còn Qdrant cung cấp tài liệu học tập.</td><td>Cùng dữ liệu chấm cho cùng điểm. Tài liệu đề xuất có nguồn để tra cứu.</td></tr>
+          <tr><td><strong>Xác nhận của người dùng (Human-in-the-Loop)</strong></td><td>Người dùng kiểm tra và xác nhận thông tin đã trích xuất trước khi hệ thống chấm điểm CV so với mô tả công việc.</td><td>Hạn chế lỗi trích xuất ảnh hưởng đến điểm chính thức.</td></tr>
+          <tr><td><strong>Triển khai mô hình AI trên Kaggle</strong></td><td>Mô hình chạy trên Kaggle và được cung cấp dưới dạng API bằng FastAPI. Backend NestJS gọi API để gửi dữ liệu và nhận kết quả.</td><td>Tách phần chạy mô hình khỏi backend NestJS và tận dụng tài nguyên tính toán của Kaggle.</td></tr></tbody></table></div>
       <hr class="section-divider">
       <span id="workflow-kien-truc-ai" class="anchor-target"></span>
       <h3>3.5. Workflow kiến trúc AI</h3>
       <p>Sơ đồ dưới đây minh họa cụ thể luồng truy xuất học liệu kết hợp kho vector Qdrant (RAG) cho tính năng gợi ý bù đắp kỹ năng còn thiếu.</p>
       <figure class="diagram-card" id="diag-rag" data-quick-label="5. Luồng Qdrant RAG"><div class="diagram-stage" tabindex="0" role="button" aria-label="Phóng to sơ đồ: Luồng Retrieval-Augmented Generation (RAG) kết hợp Qdrant Vector Database cho phân hệ Skill Gap"><img src="./images/AI_flow/HireUS_RAG_Workflow.png" alt="Luồng Retrieval-Augmented Generation (RAG) kết hợp Qdrant Vector Database cho phân hệ Skill Gap"></div><figcaption>Luồng Retrieval-Augmented Generation (RAG) kết hợp Qdrant Vector Database cho phân hệ Skill Gap</figcaption></figure>
       <blockquote class="callout-box"><p><em>Sơ đồ gốc trên FigJam:</em> <a href="https://www.figma.com/board/5cjp7B1PKDux0HeXxEEoPI/System-Flow?node-id=44-1035" target="_blank" rel="noopener noreferrer">HireUS Tools — Workflow kiến trúc AI (RAG)</a></p></blockquote>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th>Bước xử lý</th><th>Thành phần trên sơ đồ</th><th>Diễn giải</th></tr></thead><tbody><tr><td><strong>1. Chuẩn bị kho vector học liệu</strong></td><td>Knowledge Base, Embedding Model, Vector Database</td><td>Hệ thống dùng mô hình embedding để mã hóa tài liệu chính thức, thông tin kỹ năng và hướng dẫn học tập thành vector, rồi lưu các vector vào Qdrant trước khi xử lý truy vấn.</td></tr><tr><td><strong>2. Mã hóa truy vấn kỹ năng thiếu</strong></td><td>User, Application, Embedding Model</td><td>Ứng dụng tạo truy vấn từ kỹ năng còn thiếu sau khi đối chiếu CV với JD. Mô hình embedding mã hóa truy vấn thành vector tìm kiếm (Query Vector).</td></tr><tr><td><strong>3. Truy xuất tài liệu phù hợp</strong></td><td>Vector Database (Context)</td><td>Qdrant so sánh Query Vector với các vector đã lưu để tìm các vector tương đồng (Similar Vector). Nội dung học liệu tương ứng được truy xuất kèm liên kết nguồn và dùng làm ngữ cảnh (Context).</td></tr><tr><td><strong>4. Tổng hợp gợi ý cho người dùng</strong></td><td>Application, LLM</td><td>Ứng dụng kết hợp truy vấn ban đầu với ngữ cảnh học liệu để tạo prompt cho LLM. LLM đề xuất lộ trình học tập và ứng dụng hiển thị kết quả cho người dùng.</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Bước xử lý</th><th>Thành phần trên sơ đồ</th><th>Diễn giải</th></tr></thead><tbody><tr><td><strong>1. Chuẩn bị kho vector học liệu</strong></td><td>Knowledge Base, Embedding Model, Vector Database</td><td>Hệ thống dùng mô hình embedding để mã hóa tài liệu chính thức, thông tin kỹ năng và hướng dẫn học tập thành vector, rồi lưu các vector vào Qdrant trước khi xử lý truy vấn.</td></tr>
+          <tr><td><strong>2. Mã hóa truy vấn kỹ năng thiếu</strong></td><td>User, Application, Embedding Model</td><td>Ứng dụng tạo truy vấn từ kỹ năng còn thiếu sau khi đối chiếu CV với JD. Mô hình embedding mã hóa truy vấn thành vector tìm kiếm (Query Vector).</td></tr>
+          <tr><td><strong>3. Truy xuất tài liệu phù hợp</strong></td><td>Vector Database (Context)</td><td>Qdrant so sánh Query Vector với các vector đã lưu để tìm các vector tương đồng (Similar Vector). Nội dung học liệu tương ứng được truy xuất kèm liên kết nguồn và dùng làm ngữ cảnh (Context).</td></tr>
+          <tr><td><strong>4. Tổng hợp gợi ý cho người dùng</strong></td><td>Application, LLM</td><td>Ứng dụng kết hợp truy vấn ban đầu với ngữ cảnh học liệu để tạo prompt cho LLM. LLM đề xuất lộ trình học tập và ứng dụng hiển thị kết quả cho người dùng.</td></tr></tbody></table></div>
       <hr class="section-divider">
       <span id="thiet-ke-du-lieu" class="anchor-target"></span>
       <h2>4. THIẾT KẾ DỮ LIỆU</h2>
@@ -849,45 +999,249 @@
       <div id="db-filter-toolbar-slot"></div>
       <details class="db-cluster-group" data-cluster="0">
         <summary class="cluster-heading cluster-0">Cụm 0: Nền tảng chung (2 bảng)</summary>
-        <article class="db-table-card" data-table="users" data-cluster="0"><p class="db-table-title"><strong>Bảng 1: <code>users</code></strong> — Lưu thông tin tài khoản cơ bản dùng chung cho tất cả phân hệ.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → auth.users.id (CASCADE)</code></td><td>Mã tài khoản đồng bộ từ hệ thống xác thực Supabase Auth.</td></tr><tr><td><code>full_name</code></td><td><code>VARCHAR(150)</code></td><td>—</td><td>Họ và tên người dùng dùng để hiển thị và điền sẵn khi tạo CV.</td></tr><tr><td><code>job_preferences</code></td><td><code>JSONB</code></td><td><code>CHECK (jsonb_typeof(job_preferences) = &#x27;object&#x27;)</code></td><td>Tiêu chí công việc quan tâm như vị trí, chuyên môn và địa điểm làm việc.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo tài khoản trên hệ thống.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="user_profiles" data-cluster="0"><p class="db-table-title"><strong>Bảng 2: <code>user_profiles</code></strong> — Lưu hồ sơ năng lực mở rộng mà người dùng bổ sung ngoài thông tin đăng nhập.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản sở hữu hồ sơ (mỗi tài khoản có tối đa một hồ sơ).</td></tr><tr><td><code>contact_email</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Địa chỉ email liên hệ dùng để hiển thị trên CV.</td></tr><tr><td><code>phone</code></td><td><code>VARCHAR(30)</code></td><td>—</td><td>Số điện thoại liên hệ của người dùng.</td></tr><tr><td><code>location</code></td><td><code>VARCHAR(150)</code></td><td>—</td><td>Tỉnh hoặc thành phố nơi người dùng đang sinh sống.</td></tr><tr><td><code>headline</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Tiêu đề nghề nghiệp ngắn gọn giới thiệu bản thân.</td></tr><tr><td><code>bio</code></td><td><code>TEXT</code></td><td>—</td><td>Đoạn giới thiệu bản thân hoặc mục tiêu nghề nghiệp.</td></tr><tr><td><code>github_url</code></td><td><code>TEXT</code></td><td><code>CHECK (github_url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn trang GitHub cá nhân.</td></tr><tr><td><code>linkedin_url</code></td><td><code>TEXT</code></td><td><code>CHECK (linkedin_url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn trang LinkedIn cá nhân.</td></tr><tr><td><code>portfolio_url</code></td><td><code>TEXT</code></td><td><code>CHECK (portfolio_url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn trang portfolio hoặc website cá nhân.</td></tr><tr><td><code>skills</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(skills) = &#x27;array&#x27;)</code></td><td>Danh sách kỹ năng chuyên môn và kỹ năng mềm do người dùng khai báo.</td></tr><tr><td><code>education</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(education) = &#x27;array&#x27;)</code></td><td>Danh sách quá trình học tập gồm trường, ngành học và điểm trung bình (GPA).</td></tr><tr><td><code>languages</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(languages) = &#x27;array&#x27;)</code></td><td>Danh sách ngoại ngữ và chứng chỉ tương ứng.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo hồ sơ năng lực.</td></tr><tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm cập nhật hồ sơ gần nhất.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="users" data-cluster="0"><p class="db-table-title"><strong>Bảng 1: <code>users</code></strong> — Lưu thông tin tài khoản cơ bản dùng chung cho tất cả phân hệ.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → auth.users.id (CASCADE)</code></td><td>Mã tài khoản đồng bộ từ hệ thống xác thực Supabase Auth.</td></tr>
+          <tr><td><code>full_name</code></td><td><code>VARCHAR(150)</code></td><td>—</td><td>Họ và tên người dùng dùng để hiển thị và điền sẵn khi tạo CV.</td></tr>
+          <tr><td><code>job_preferences</code></td><td><code>JSONB</code></td><td><code>CHECK (jsonb_typeof(job_preferences) = &#x27;object&#x27;)</code></td><td>Tiêu chí công việc quan tâm như vị trí, chuyên môn và địa điểm làm việc.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo tài khoản trên hệ thống.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="user_profiles" data-cluster="0"><p class="db-table-title"><strong>Bảng 2: <code>user_profiles</code></strong> — Lưu hồ sơ năng lực mở rộng mà người dùng bổ sung ngoài thông tin đăng nhập.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản sở hữu hồ sơ (mỗi tài khoản có tối đa một hồ sơ).</td></tr>
+          <tr><td><code>contact_email</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Địa chỉ email liên hệ dùng để hiển thị trên CV.</td></tr>
+          <tr><td><code>phone</code></td><td><code>VARCHAR(30)</code></td><td>—</td><td>Số điện thoại liên hệ của người dùng.</td></tr>
+          <tr><td><code>location</code></td><td><code>VARCHAR(150)</code></td><td>—</td><td>Tỉnh hoặc thành phố nơi người dùng đang sinh sống.</td></tr>
+          <tr><td><code>headline</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Tiêu đề nghề nghiệp ngắn gọn giới thiệu bản thân.</td></tr>
+          <tr><td><code>bio</code></td><td><code>TEXT</code></td><td>—</td><td>Đoạn giới thiệu bản thân hoặc mục tiêu nghề nghiệp.</td></tr>
+          <tr><td><code>github_url</code></td><td><code>TEXT</code></td><td><code>CHECK (github_url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn trang GitHub cá nhân.</td></tr>
+          <tr><td><code>linkedin_url</code></td><td><code>TEXT</code></td><td><code>CHECK (linkedin_url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn trang LinkedIn cá nhân.</td></tr>
+          <tr><td><code>portfolio_url</code></td><td><code>TEXT</code></td><td><code>CHECK (portfolio_url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn trang portfolio hoặc website cá nhân.</td></tr>
+          <tr><td><code>skills</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(skills) = &#x27;array&#x27;)</code></td><td>Danh sách kỹ năng chuyên môn và kỹ năng mềm do người dùng khai báo.</td></tr>
+          <tr><td><code>education</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(education) = &#x27;array&#x27;)</code></td><td>Danh sách quá trình học tập gồm trường, ngành học và điểm trung bình (GPA).</td></tr>
+          <tr><td><code>languages</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(languages) = &#x27;array&#x27;)</code></td><td>Danh sách ngoại ngữ và chứng chỉ tương ứng.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo hồ sơ năng lực.</td></tr>
+          <tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm cập nhật hồ sơ gần nhất.</td></tr></tbody></table></div></article>
       </details>
       <details class="db-cluster-group" data-cluster="1">
         <summary class="cluster-heading cluster-1">Cụm 1: CV Builder &amp; SeekerBot (4 bảng)</summary>
-        <article class="db-table-card" data-table="cv_templates" data-cluster="1"><p class="db-table-title"><strong>Bảng 3: <code>cv_templates</code></strong> — Lưu danh mục các mẫu trình bày CV có sẵn trên hệ thống.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của mẫu CV.</td></tr><tr><td><code>code</code></td><td><code>VARCHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Mã định danh dạng chữ cố định của mẫu CV để các tài liệu CV tham chiếu tới.</td></tr><tr><td><code>name</code></td><td><code>VARCHAR(150)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tên mẫu CV hiển thị cho người dùng lựa chọn.</td></tr><tr><td><code>layout_config</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;{}&#x27;</code>, <code>CHECK (jsonb_typeof(layout_config) = &#x27;object&#x27;)</code></td><td>Cấu hình phông chữ, căn lề khổ giấy A4 và bố cục hiển thị các mục trong CV.</td></tr><tr><td><code>is_ats_friendly</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT TRUE</code></td><td>Cho biết mẫu CV có thân thiện với hệ thống lọc hồ sơ tự động (ATS) hay không.</td></tr><tr><td><code>is_active</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT TRUE</code></td><td>Trạng thái cho phép người dùng chọn mẫu này khi tạo hoặc đổi mẫu CV.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="cvs" data-cluster="1"><p class="db-table-title"><strong>Bảng 4: <code>cvs</code></strong> — Lưu danh sách các bản CV do người dùng tạo và quản lý.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của bản CV.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản sở hữu bản CV.</td></tr><tr><td><code>title</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (title ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tên bản CV hiển thị trong danh sách quản lý của người dùng.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="cv_documents" data-cluster="1"><p class="db-table-title"><strong>Bảng 5: <code>cv_documents</code></strong> — Lưu nội dung chi tiết và mẫu trình bày đang áp dụng cho từng bản CV.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>cv_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → cvs.id (CASCADE)</code></td><td>Mã bản CV tương ứng (quan hệ một – một với bảng <code>cvs</code>).</td></tr><tr><td><code>template_code</code></td><td><code>VARCHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → cv_templates.code (RESTRICT)</code></td><td>Mã mẫu trình bày đang áp dụng cho bản CV này.</td></tr><tr><td><code>schema_version</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 1</code>, <code>&gt;= 1</code></td><td>Phiên bản cấu trúc dữ liệu JSON của nội dung CV.</td></tr><tr><td><code>content</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (jsonb_typeof(content) = &#x27;object&#x27;)</code></td><td>Toàn bộ nội dung các mục trong CV (thông tin liên hệ, học vấn, dự án, kỹ năng...).</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm khởi tạo nội dung CV.</td></tr><tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm chỉnh sửa nội dung CV gần nhất.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="user_achievements" data-cluster="1"><p class="db-table-title"><strong>Bảng 6: <code>user_achievements</code></strong> — Lưu ngân hàng dự án, kinh nghiệm và thành tựu cá nhân để tái sử dụng cho nhiều CV.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của mục thành tựu hoặc dự án.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản sở hữu mục thành tựu.</td></tr><tr><td><code>item_type</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;project&#x27;,&#x27;experience&#x27;,&#x27;award&#x27;,&#x27;certification&#x27;,&#x27;activity&#x27;)</code></td><td>Loại thành tựu: dự án, kinh nghiệm, giải thưởng, chứng chỉ hoặc hoạt động.</td></tr><tr><td><code>source_type</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;manual&#x27;</code>, <code>IN (&#x27;manual&#x27;,&#x27;github&#x27;)</code></td><td>Cách tạo mục thành tựu: người dùng tự nhập tay hoặc lấy từ kho mã nguồn GitHub.</td></tr><tr><td><code>github_repo_url</code></td><td><code>TEXT</code></td><td><code>CHECK (github_repo_url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn kho mã nguồn GitHub công khai (nếu lấy từ GitHub).</td></tr><tr><td><code>repo_description_raw</code></td><td><code>TEXT</code></td><td>—</td><td>Nội dung gốc trích từ tệp README trên GitHub để đối chiếu lại khi cần.</td></tr><tr><td><code>title</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (title ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tên dự án, vị trí công việc hoặc thành tựu.</td></tr><tr><td><code>description</code></td><td><code>TEXT</code></td><td>—</td><td>Mô tả khái quát bối cảnh và kết quả đạt được.</td></tr><tr><td><code>role</code></td><td><code>VARCHAR(150)</code></td><td>—</td><td>Vai trò của người dùng trong dự án hoặc hoạt động.</td></tr><tr><td><code>tech_stack</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(tech_stack) = &#x27;array&#x27;)</code></td><td>Danh sách ngôn ngữ lập trình và công nghệ đã sử dụng.</td></tr><tr><td><code>personal_contribution</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (personal_contribution ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Phần đóng góp thực tế của cá nhân đã được người dùng xác nhận.</td></tr><tr><td><code>start_date</code></td><td><code>DATE</code></td><td>—</td><td>Ngày bắt đầu thực hiện.</td></tr><tr><td><code>end_date</code></td><td><code>DATE</code></td><td><code>&gt;= start_date</code></td><td>Ngày kết thúc (để trống nếu vẫn đang thực hiện).</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm lưu mục thành tựu vào hệ thống.</td></tr><tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm cập nhật thông tin gần nhất.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="cv_templates" data-cluster="1"><p class="db-table-title"><strong>Bảng 3: <code>cv_templates</code></strong> — Lưu danh mục các mẫu trình bày CV có sẵn trên hệ thống.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của mẫu CV.</td></tr>
+          <tr><td><code>code</code></td><td><code>VARCHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Mã định danh dạng chữ cố định của mẫu CV để các tài liệu CV tham chiếu tới.</td></tr>
+          <tr><td><code>name</code></td><td><code>VARCHAR(150)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tên mẫu CV hiển thị cho người dùng lựa chọn.</td></tr>
+          <tr><td><code>layout_config</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;{}&#x27;</code>, <code>CHECK (jsonb_typeof(layout_config) = &#x27;object&#x27;)</code></td><td>Cấu hình phông chữ, căn lề khổ giấy A4 và bố cục hiển thị các mục trong CV.</td></tr>
+          <tr><td><code>is_ats_friendly</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT TRUE</code></td><td>Cho biết mẫu CV có thân thiện với hệ thống lọc hồ sơ tự động (ATS) hay không.</td></tr>
+          <tr><td><code>is_active</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT TRUE</code></td><td>Trạng thái cho phép người dùng chọn mẫu này khi tạo hoặc đổi mẫu CV.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="cvs" data-cluster="1"><p class="db-table-title"><strong>Bảng 4: <code>cvs</code></strong> — Lưu danh sách các bản CV do người dùng tạo và quản lý.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của bản CV.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản sở hữu bản CV.</td></tr>
+          <tr><td><code>title</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (title ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tên bản CV hiển thị trong danh sách quản lý của người dùng.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="cv_documents" data-cluster="1"><p class="db-table-title"><strong>Bảng 5: <code>cv_documents</code></strong> — Lưu nội dung chi tiết và mẫu trình bày đang áp dụng cho từng bản CV.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>cv_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → cvs.id (CASCADE)</code></td><td>Mã bản CV tương ứng (quan hệ một – một với bảng <code>cvs</code>).</td></tr>
+          <tr><td><code>template_code</code></td><td><code>VARCHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → cv_templates.code (RESTRICT)</code></td><td>Mã mẫu trình bày đang áp dụng cho bản CV này.</td></tr>
+          <tr><td><code>schema_version</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 1</code>, <code>&gt;= 1</code></td><td>Phiên bản cấu trúc dữ liệu JSON của nội dung CV.</td></tr>
+          <tr><td><code>content</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (jsonb_typeof(content) = &#x27;object&#x27;)</code></td><td>Toàn bộ nội dung các mục trong CV (thông tin liên hệ, học vấn, dự án, kỹ năng...).</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm khởi tạo nội dung CV.</td></tr>
+          <tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm chỉnh sửa nội dung CV gần nhất.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="user_achievements" data-cluster="1"><p class="db-table-title"><strong>Bảng 6: <code>user_achievements</code></strong> — Lưu ngân hàng dự án, kinh nghiệm và thành tựu cá nhân để tái sử dụng cho nhiều CV.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của mục thành tựu hoặc dự án.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản sở hữu mục thành tựu.</td></tr>
+          <tr><td><code>item_type</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;project&#x27;,&#x27;experience&#x27;,&#x27;award&#x27;,&#x27;certification&#x27;,&#x27;activity&#x27;)</code></td><td>Loại thành tựu: dự án, kinh nghiệm, giải thưởng, chứng chỉ hoặc hoạt động.</td></tr>
+          <tr><td><code>source_type</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;manual&#x27;</code>, <code>IN (&#x27;manual&#x27;,&#x27;github&#x27;)</code></td><td>Cách tạo mục thành tựu: người dùng tự nhập tay hoặc lấy từ kho mã nguồn GitHub.</td></tr>
+          <tr><td><code>github_repo_url</code></td><td><code>TEXT</code></td><td><code>CHECK (github_repo_url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn kho mã nguồn GitHub công khai (nếu lấy từ GitHub).</td></tr>
+          <tr><td><code>repo_description_raw</code></td><td><code>TEXT</code></td><td>—</td><td>Nội dung gốc trích từ tệp README trên GitHub để đối chiếu lại khi cần.</td></tr>
+          <tr><td><code>title</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (title ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tên dự án, vị trí công việc hoặc thành tựu.</td></tr>
+          <tr><td><code>description</code></td><td><code>TEXT</code></td><td>—</td><td>Mô tả khái quát bối cảnh và kết quả đạt được.</td></tr>
+          <tr><td><code>role</code></td><td><code>VARCHAR(150)</code></td><td>—</td><td>Vai trò của người dùng trong dự án hoặc hoạt động.</td></tr>
+          <tr><td><code>tech_stack</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(tech_stack) = &#x27;array&#x27;)</code></td><td>Danh sách ngôn ngữ lập trình và công nghệ đã sử dụng.</td></tr>
+          <tr><td><code>personal_contribution</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (personal_contribution ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Phần đóng góp thực tế của cá nhân đã được người dùng xác nhận.</td></tr>
+          <tr><td><code>start_date</code></td><td><code>DATE</code></td><td>—</td><td>Ngày bắt đầu thực hiện.</td></tr>
+          <tr><td><code>end_date</code></td><td><code>DATE</code></td><td><code>&gt;= start_date</code></td><td>Ngày kết thúc (để trống nếu vẫn đang thực hiện).</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm lưu mục thành tựu vào hệ thống.</td></tr>
+          <tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm cập nhật thông tin gần nhất.</td></tr></tbody></table></div></article>
       </details>
       <details class="db-cluster-group" data-cluster="2">
         <summary class="cluster-heading cluster-2">Cụm 2: Job Matching &amp; Skill Gap (11 bảng)</summary>
-        <article class="db-table-card" data-table="uploaded_cvs" data-cluster="2"><p class="db-table-title"><strong>Bảng 7: <code>uploaded_cvs</code></strong> — Lưu thông tin tệp CV định dạng PDF do người dùng tải lên để đối chiếu công việc.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của tệp CV tải lên.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản đã tải tệp CV lên.</td></tr><tr><td><code>filename</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (filename ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tên tệp PDF gốc trên máy người dùng.</td></tr><tr><td><code>storage_path</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Đường dẫn lưu trữ tệp trong kho tệp riêng tư của hệ thống.</td></tr><tr><td><code>file_size_bytes</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>&gt; 0</code></td><td>Dung lượng tệp tính bằng byte.</td></tr><tr><td><code>file_sha256</code></td><td><code>CHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (file_sha256 ~ &#x27;^[0-9A-Fa-f]{64}$&#x27;)</code></td><td>Mã băm SHA-256 dùng kiểm tra tính toàn vẹn của tệp.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tải tệp CV lên hệ thống.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="cv_snapshots" data-cluster="2"><p class="db-table-title"><strong>Bảng 8: <code>cv_snapshots</code></strong> — Lưu bản sao cố định của CV tại thời điểm phân tích để giữ nguyên lịch sử đối chiếu.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của bản chụp CV.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản sở hữu bản chụp CV.</td></tr><tr><td><code>source_type</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;system_cv&#x27;,&#x27;uploaded_pdf&#x27;)</code></td><td>Nguồn tạo bản chụp: lấy từ CV có sẵn trên hệ thống hoặc từ tệp PDF tải lên.</td></tr><tr><td><code>source_cv_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → cvs.id (SET NULL)</code></td><td>Mã CV gốc trên hệ thống (để trống nếu dùng tệp PDF hoặc khi CV gốc đã bị xóa).</td></tr><tr><td><code>uploaded_cv_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → uploaded_cvs.id (SET NULL)</code></td><td>Mã tệp PDF gốc đã tải lên (nếu tạo bản chụp từ tệp PDF).</td></tr><tr><td><code>title</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (title ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tiêu đề CV tại thời điểm chụp để hiển thị trong lịch sử đối chiếu.</td></tr><tr><td><code>specialization</code></td><td><code>VARCHAR(64)</code></td><td>—</td><td>Nhóm chuyên môn chính xác định từ nội dung CV.</td></tr><tr><td><code>content</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (jsonb_typeof(content) = &#x27;object&#x27;)</code></td><td>Nội dung CV đã chuẩn hóa theo từng mục tại thời điểm chụp.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo bản chụp CV.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="uploaded_jds" data-cluster="2"><p class="db-table-title"><strong>Bảng 9: <code>uploaded_jds</code></strong> — Lưu thông tin tệp PDF hoặc ảnh mô tả công việc (JD) do người dùng tải lên.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của tệp hoặc ảnh JD tải lên.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản đã tải tệp JD lên.</td></tr><tr><td><code>file_type</code></td><td><code>VARCHAR(16)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;pdf&#x27;,&#x27;image&#x27;)</code></td><td>Nhóm định dạng tệp tải lên: tệp PDF hoặc hình ảnh.</td></tr><tr><td><code>mime_type</code></td><td><code>VARCHAR(100)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Kiểu MIME cụ thể của tệp (ví dụ <code>application/pdf</code>, <code>image/png</code>).</td></tr><tr><td><code>filename</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (filename ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tên tệp gốc khi người dùng tải lên.</td></tr><tr><td><code>storage_path</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Đường dẫn lưu trữ tệp JD trong kho tệp riêng tư.</td></tr><tr><td><code>file_size_bytes</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>&gt; 0</code></td><td>Dung lượng tệp tính bằng byte.</td></tr><tr><td><code>file_sha256</code></td><td><code>CHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (file_sha256 ~ &#x27;^[0-9A-Fa-f]{64}$&#x27;)</code></td><td>Mã băm SHA-256 dùng kiểm tra tính toàn vẹn của tệp JD.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tải tệp JD lên hệ thống.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="job_descriptions" data-cluster="2"><p class="db-table-title"><strong>Bảng 10: <code>job_descriptions</code></strong> — Lưu văn bản mô tả công việc (JD) đã trích xuất để làm đầu vào phân tích.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của bản mô tả công việc.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản tạo bản mô tả công việc này.</td></tr><tr><td><code>source_type</code></td><td><code>VARCHAR(16)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;text&#x27;,&#x27;pdf&#x27;,&#x27;image&#x27;)</code></td><td>Cách người dùng cung cấp JD: dán văn bản trực tiếp, tải tệp PDF hoặc tải ảnh.</td></tr><tr><td><code>uploaded_jd_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → uploaded_jds.id (SET NULL)</code></td><td>Mã tệp JD gốc đã tải lên (để trống nếu người dùng dán văn bản trực tiếp).</td></tr><tr><td><code>title</code></td><td><code>VARCHAR(500)</code></td><td>—</td><td>Tên vị trí tuyển dụng trích từ JD.</td></tr><tr><td><code>company</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Tên công ty tuyển dụng để hiển thị cho người dùng dễ nhận biết.</td></tr><tr><td><code>specialization</code></td><td><code>VARCHAR(64)</code></td><td>—</td><td>Nhóm chuyên môn chính của vị trí tuyển dụng trong JD.</td></tr><tr><td><code>raw_text</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (raw_text ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Toàn bộ văn bản gốc của JD dùng để bóc tách yêu cầu và đối chiếu trích dẫn.</td></tr><tr><td><code>text_sha256</code></td><td><code>CHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (text_sha256 ~ &#x27;^[0-9A-Fa-f]{64}$&#x27;)</code></td><td>Mã băm SHA-256 của nội dung văn bản <code>raw_text</code>.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm lưu bản mô tả công việc.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="matching_analyses" data-cluster="2"><p class="db-table-title"><strong>Bảng 11: <code>matching_analyses</code></strong> — Quản lý trạng thái và thông tin xác nhận của từng phiên đối chiếu CV với JD.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của phiên phân tích đối chiếu.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản thực hiện phiên đối chiếu.</td></tr><tr><td><code>cv_snapshot_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → cv_snapshots.id (RESTRICT)</code></td><td>Mã bản chụp CV dùng trong phiên đối chiếu này.</td></tr><tr><td><code>jd_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → job_descriptions.id (RESTRICT)</code></td><td>Mã bản mô tả công việc dùng trong phiên đối chiếu này.</td></tr><tr><td><code>alignment_status</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;unknown&#x27;</code>, <code>IN (&#x27;unknown&#x27;,&#x27;same&#x27;,&#x27;overlap&#x27;,&#x27;different&#x27;)</code></td><td>Mức độ phù hợp về chuyên môn giữa CV và JD (chưa rõ, cùng ngành, giao thoa hoặc khác ngành).</td></tr><tr><td><code>alignment_explanation</code></td><td><code>TEXT</code></td><td>—</td><td>Lời giải thích về sự tương đồng hoặc khác biệt chuyên môn giữa CV và JD.</td></tr><tr><td><code>status</code></td><td><code>VARCHAR(30)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;extracting&#x27;</code>, <code>IN (&#x27;extracting&#x27;,&#x27;awaiting_confirmation&#x27;,&#x27;incompatible_domain&#x27;,&#x27;matching&#x27;,&#x27;matched&#x27;,&#x27;extraction_failed&#x27;,&#x27;matching_failed&#x27;)</code></td><td>Trạng thái xử lý hiện tại của phiên (đang trích xuất, chờ xác nhận, lệch chuyên môn, đang chấm, hoàn tất hoặc gặp lỗi).</td></tr><tr><td><code>extraction_revision</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 1</code>, <code>&gt;= 1</code></td><td>Số lần cập nhật danh sách thông tin trích xuất trước khi chấm điểm.</td></tr><tr><td><code>confirmed_revision</code></td><td><code>INTEGER</code></td><td><code>&gt;= 1</code></td><td>Phiên bản dữ liệu trích xuất mà người dùng đã kiểm tra và xác nhận.</td></tr><tr><td><code>confirmed_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm người dùng xác nhận thông tin để bắt đầu chấm điểm chính thức.</td></tr><tr><td><code>kb_version</code></td><td><code>VARCHAR(32)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Phiên bản bộ từ điển kỹ năng chuẩn hóa được áp dụng khi phân tích.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm khởi tạo phiên đối chiếu.</td></tr><tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm cập nhật trạng thái phiên gần nhất.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="matching_results" data-cluster="2"><p class="db-table-title"><strong>Bảng 12: <code>matching_results</code></strong> — Lưu điểm số và nhận xét tổng quan sau khi hoàn tất chấm điểm đối chiếu CV với JD.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>analysis_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → matching_analyses.id (CASCADE)</code></td><td>Mã phiên phân tích tương ứng (chỉ tạo bản ghi sau khi người dùng đã xác nhận dữ liệu).</td></tr><tr><td><code>confirmed_input_hash</code></td><td><code>CHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (confirmed_input_hash ~ &#x27;^[0-9A-Fa-f]{64}$&#x27;)</code></td><td>Mã băm bộ dữ liệu đầu vào đã xác nhận để bảo đảm cùng đầu vào luôn cho cùng kết quả.</td></tr><tr><td><code>raw_score</code></td><td><code>NUMERIC(6,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (raw_score BETWEEN 0 AND 100)</code></td><td>Điểm tương thích tính theo trọng số trước khi áp dụng giới hạn điểm trần.</td></tr><tr><td><code>final_score</code></td><td><code>NUMERIC(6,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (final_score BETWEEN 0 AND 100)</code></td><td>Điểm tương thích cuối cùng (giới hạn tối đa 79 điểm nếu thiếu yêu cầu bắt buộc).</td></tr><tr><td><code>has_required_gap</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Nhận giá trị <code>TRUE</code> nếu ứng viên còn thiếu ít nhất một yêu cầu bắt buộc của JD.</td></tr><tr><td><code>classification</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;red&#x27;,&#x27;yellow&#x27;,&#x27;green&#x27;)</code></td><td>Mức phân loại độ phù hợp theo ngưỡng điểm: thấp (<code>red</code>), trung bình (<code>yellow</code>) hoặc cao (<code>green</code>).</td></tr><tr><td><code>overall_explanation</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Nhận xét tổng hợp về mức độ đáp ứng của CV so với JD.</td></tr><tr><td><code>scoring_version</code></td><td><code>VARCHAR(32)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Phiên bản công thức tính điểm đã áp dụng cho phiên này.</td></tr><tr><td><code>scored_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm hệ thống hoàn tất tính điểm.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="matching_requirements" data-cluster="2"><p class="db-table-title"><strong>Bảng 13: <code>matching_requirements</code></strong> — Lưu từng yêu cầu tuyển dụng bóc tách từ JD và mức độ đáp ứng tương ứng.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của yêu cầu tuyển dụng.</td></tr><tr><td><code>analysis_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → matching_analyses.id (CASCADE)</code></td><td>Mã phiên phân tích chứa yêu cầu này.</td></tr><tr><td><code>category</code></td><td><code>VARCHAR(30)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;technical_skill&#x27;,&#x27;soft_skill&#x27;,&#x27;experience&#x27;,&#x27;project&#x27;,&#x27;education&#x27;,&#x27;foreign_language&#x27;,&#x27;evidence_link&#x27;,&#x27;other&#x27;)</code></td><td>Nhóm phân loại yêu cầu (kỹ năng chuyên môn, kỹ năng mềm, kinh nghiệm, dự án, học vấn, ngoại ngữ...).</td></tr><tr><td><code>display_label</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (display_label ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Nội dung yêu cầu hiển thị cho người dùng kiểm tra và rà soát.</td></tr><tr><td><code>logic_operator</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;SINGLE&#x27;</code>, <code>IN (&#x27;SINGLE&#x27;,&#x27;AND&#x27;,&#x27;OR&#x27;)</code></td><td>Cách kết hợp các điều kiện con trong yêu cầu: đơn lẻ, bắt buộc đồng thời (<code>AND</code>) hoặc thay thế (<code>OR</code>).</td></tr><tr><td><code>importance</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;required&#x27;,&#x27;preferred&#x27;,&#x27;unspecified&#x27;)</code></td><td>Mức độ quan trọng của yêu cầu trong JD: bắt buộc, ưu tiên hoặc không ghi rõ.</td></tr><tr><td><code>jd_section</code></td><td><code>VARCHAR(60)</code></td><td>—</td><td>Tên mục trong JD nơi tìm thấy yêu cầu này.</td></tr><tr><td><code>jd_quote</code></td><td><code>TEXT</code></td><td>—</td><td>Câu chữ trích nguyên văn từ JD làm căn cứ cho yêu cầu.</td></tr><tr><td><code>jd_span_start</code></td><td><code>INTEGER</code></td><td><code>&gt;= 0</code></td><td>Vị trí ký tự bắt đầu của đoạn trích trong văn bản <code>raw_text</code> của JD.</td></tr><tr><td><code>jd_span_end</code></td><td><code>INTEGER</code></td><td><code>&gt;= jd_span_start</code></td><td>Vị trí ký tự kết thúc của đoạn trích trong văn bản <code>raw_text</code> của JD.</td></tr><tr><td><code>user_edited</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Đánh dấu yêu cầu này đã được người dùng chỉnh sửa ở bước xác nhận hay chưa.</td></tr><tr><td><code>fulfillment</code></td><td><code>NUMERIC(3,2)</code></td><td><code>IN (0.00, 0.25, 0.50, 1.00)</code></td><td>Mức độ đáp ứng của CV đối với yêu cầu này (từ <code>0.00</code> là chưa đáp ứng đến <code>1.00</code> là đáp ứng đầy đủ).</td></tr><tr><td><code>assessment_explanation</code></td><td><code>TEXT</code></td><td>—</td><td>Lời giải thích lý do chấm mức đáp ứng dựa trên thông tin trong CV.</td></tr><tr><td><code>sort_order</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 0</code></td><td>Thứ tự hiển thị của yêu cầu trong bảng kết quả.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="requirement_conditions" data-cluster="2"><p class="db-table-title"><strong>Bảng 14: <code>requirement_conditions</code></strong> — Tách mỗi yêu cầu của JD thành từng điều kiện cụ thể để chấm điểm chính xác.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của điều kiện con.</td></tr><tr><td><code>requirement_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → matching_requirements.id (CASCADE)</code></td><td>Mã yêu cầu tuyển dụng cha chứa điều kiện này.</td></tr><tr><td><code>feature_key</code></td><td><code>VARCHAR(80)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Nhóm tiêu chí kỹ thuật dùng để đối chiếu trong bộ từ điển kỹ năng.</td></tr><tr><td><code>canonical_code</code></td><td><code>VARCHAR(100)</code></td><td>—</td><td>Mã kỹ năng chuẩn hóa (ví dụ <code>SKL_REACT</code>, <code>SKL_DOCKER</code>) dùng để tra cứu học liệu.</td></tr><tr><td><code>condition_label</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (condition_label ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Nội dung mô tả cụ thể của điều kiện con.</td></tr><tr><td><code>target_value_text</code></td><td><code>VARCHAR(150)</code></td><td>—</td><td>Mức yêu cầu định lượng nếu có (ví dụ <code>GPA &gt;= 3.0/4.0</code>, <code>IELTS 6.5</code>).</td></tr><tr><td><code>fulfillment</code></td><td><code>NUMERIC(3,2)</code></td><td><code>IN (0.00, 0.25, 0.50, 1.00)</code></td><td>Mức độ đáp ứng riêng của điều kiện con này.</td></tr><tr><td><code>sort_order</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 0</code></td><td>Thứ tự của điều kiện con bên trong yêu cầu cha.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="cv_evidences" data-cluster="2"><p class="db-table-title"><strong>Bảng 15: <code>cv_evidences</code></strong> — Lưu các đoạn trích trong CV làm bằng chứng cho từng điều kiện của JD.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của bằng chứng trích từ CV.</td></tr><tr><td><code>condition_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → requirement_conditions.id (CASCADE)</code></td><td>Mã điều kiện con được đoạn bằng chứng này chứng minh.</td></tr><tr><td><code>cv_section</code></td><td><code>VARCHAR(40)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Mục trong CV chứa bằng chứng (ví dụ dự án, kinh nghiệm, kỹ năng, học vấn).</td></tr><tr><td><code>evidence_type</code></td><td><code>VARCHAR(30)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;keyword_only&#x27;,&#x27;practical_contribution&#x27;,&#x27;formal_credential&#x27;)</code></td><td>Độ mạnh của bằng chứng: chỉ nêu tên từ khóa, có mô tả vận dụng thực tế hoặc có chứng chỉ chính thức.</td></tr><tr><td><code>cv_quote</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Đoạn văn bản trích nguyên văn từ bản chụp CV.</td></tr><tr><td><code>span_start</code></td><td><code>INTEGER</code></td><td><code>&gt;= 0</code></td><td>Vị trí ký tự bắt đầu của đoạn trích trong mục CV tương ứng.</td></tr><tr><td><code>span_end</code></td><td><code>INTEGER</code></td><td><code>&gt;= span_start</code></td><td>Vị trí ký tự kết thúc của đoạn trích trong mục CV tương ứng.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="skill_gap_recommendations" data-cluster="2"><p class="db-table-title"><strong>Bảng 16: <code>skill_gap_recommendations</code></strong> — Lưu gợi ý cải thiện CV và lộ trình bù đắp cho từng yêu cầu chưa đáp ứng đủ.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của mục gợi ý bù đắp kỹ năng.</td></tr><tr><td><code>requirement_item_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code>, <code class="key-badge key-fk">FK → matching_requirements.id (CASCADE)</code></td><td>Mã yêu cầu tuyển dụng chưa đạt mức tối đa gắn với gợi ý này.</td></tr><tr><td><code>capability_status</code></td><td><code>VARCHAR(30)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;undetermined&#x27;</code>, <code>IN (&#x27;cv_presentation_gap&#x27;,&#x27;skill_deficit&#x27;,&#x27;undetermined&#x27;)</code></td><td>Nguyên nhân thiếu hụt: đã có năng lực nhưng chưa ghi rõ trong CV, thực sự thiếu kỹ năng hoặc chưa xác định.</td></tr><tr><td><code>profile_evidence_source</code></td><td><code>VARCHAR(40)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;none&#x27;</code>, <code>IN (&#x27;none&#x27;,&#x27;user_profile&#x27;,&#x27;user_achievement&#x27;,&#x27;both&#x27;)</code></td><td>Nguồn dữ liệu ngoài CV tìm thấy năng lực liên quan (hồ sơ cá nhân, ngân hàng thành tựu hoặc cả hai).</td></tr><tr><td><code>profile_evidence_note</code></td><td><code>TEXT</code></td><td>—</td><td>Tóm tắt thông tin liên quan tìm thấy trong hồ sơ hoặc thành tựu của người dùng.</td></tr><tr><td><code>user_confirmed_context</code></td><td><code>TEXT</code></td><td>—</td><td>Thông tin bổ sung do người dùng xác nhận thêm về kinh nghiệm thực tế ngoài CV.</td></tr><tr><td><code>cv_presentation_advice</code></td><td><code>TEXT</code></td><td>—</td><td>Gợi ý cách trình bày bổ sung vào CV nếu người dùng đã có sẵn kỹ năng đó.</td></tr><tr><td><code>learning_plan_advice</code></td><td><code>TEXT</code></td><td>—</td><td>Lộ trình kiến thức và bài tập thực hành gợi ý để bù đắp kỹ năng còn thiếu.</td></tr><tr><td><code>generation_status</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;pending&#x27;</code>, <code>IN (&#x27;pending&#x27;,&#x27;completed&#x27;,&#x27;failed&#x27;)</code></td><td>Trạng thái tạo gợi ý (đang xử lý, đã hoàn tất hoặc gặp lỗi).</td></tr><tr><td><code>error_message</code></td><td><code>TEXT</code></td><td>—</td><td>Nội dung thông báo lỗi nếu quá trình tạo gợi ý hoặc tra cứu tài liệu không thành công.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo mục gợi ý.</td></tr><tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm cập nhật mục gợi ý gần nhất.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="recommended_links" data-cluster="2"><p class="db-table-title"><strong>Bảng 17: <code>recommended_links</code></strong> — Lưu danh sách liên kết tài liệu học tập truy xuất từ kho Qdrant cho từng gợi ý.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của liên kết tài liệu học tập.</td></tr><tr><td><code>recommendation_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → skill_gap_recommendations.id (CASCADE)</code></td><td>Mã mục gợi ý kỹ năng chứa liên kết tài liệu này.</td></tr><tr><td><code>title</code></td><td><code>VARCHAR(300)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tiêu đề bài viết hoặc tài liệu học tập.</td></tr><tr><td><code>provider_name</code></td><td><code>VARCHAR(150)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tên đơn vị hoặc trang phát hành tài liệu (ví dụ tài liệu chính thức của công nghệ).</td></tr><tr><td><code>url</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn trực tiếp tới tài liệu học tập lấy từ kho Qdrant.</td></tr><tr><td><code>relevance_note</code></td><td><code>TEXT</code></td><td>—</td><td>Ghi chú ngắn giải thích tài liệu này giúp ích gì cho kỹ năng còn thiếu.</td></tr><tr><td><code>display_order</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 0</code></td><td>Thứ tự hiển thị của tài liệu trong danh sách gợi ý.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="uploaded_cvs" data-cluster="2"><p class="db-table-title"><strong>Bảng 7: <code>uploaded_cvs</code></strong> — Lưu thông tin tệp CV định dạng PDF do người dùng tải lên để đối chiếu công việc.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của tệp CV tải lên.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản đã tải tệp CV lên.</td></tr>
+          <tr><td><code>filename</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (filename ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tên tệp PDF gốc trên máy người dùng.</td></tr>
+          <tr><td><code>storage_path</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Đường dẫn lưu trữ tệp trong kho tệp riêng tư của hệ thống.</td></tr>
+          <tr><td><code>file_size_bytes</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>&gt; 0</code></td><td>Dung lượng tệp tính bằng byte.</td></tr>
+          <tr><td><code>file_sha256</code></td><td><code>CHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (file_sha256 ~ &#x27;^[0-9A-Fa-f]{64}$&#x27;)</code></td><td>Mã băm SHA-256 dùng kiểm tra tính toàn vẹn của tệp.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tải tệp CV lên hệ thống.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="cv_snapshots" data-cluster="2"><p class="db-table-title"><strong>Bảng 8: <code>cv_snapshots</code></strong> — Lưu bản sao cố định của CV tại thời điểm phân tích để giữ nguyên lịch sử đối chiếu.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của bản chụp CV.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản sở hữu bản chụp CV.</td></tr>
+          <tr><td><code>source_type</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;system_cv&#x27;,&#x27;uploaded_pdf&#x27;)</code></td><td>Nguồn tạo bản chụp: lấy từ CV có sẵn trên hệ thống hoặc từ tệp PDF tải lên.</td></tr>
+          <tr><td><code>source_cv_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → cvs.id (SET NULL)</code></td><td>Mã CV gốc trên hệ thống (để trống nếu dùng tệp PDF hoặc khi CV gốc đã bị xóa).</td></tr>
+          <tr><td><code>uploaded_cv_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → uploaded_cvs.id (SET NULL)</code></td><td>Mã tệp PDF gốc đã tải lên (nếu tạo bản chụp từ tệp PDF).</td></tr>
+          <tr><td><code>title</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (title ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tiêu đề CV tại thời điểm chụp để hiển thị trong lịch sử đối chiếu.</td></tr>
+          <tr><td><code>specialization</code></td><td><code>VARCHAR(64)</code></td><td>—</td><td>Nhóm chuyên môn chính xác định từ nội dung CV.</td></tr>
+          <tr><td><code>content</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (jsonb_typeof(content) = &#x27;object&#x27;)</code></td><td>Nội dung CV đã chuẩn hóa theo từng mục tại thời điểm chụp.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo bản chụp CV.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="uploaded_jds" data-cluster="2"><p class="db-table-title"><strong>Bảng 9: <code>uploaded_jds</code></strong> — Lưu thông tin tệp PDF hoặc ảnh mô tả công việc (JD) do người dùng tải lên.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của tệp hoặc ảnh JD tải lên.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản đã tải tệp JD lên.</td></tr>
+          <tr><td><code>file_type</code></td><td><code>VARCHAR(16)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;pdf&#x27;,&#x27;image&#x27;)</code></td><td>Nhóm định dạng tệp tải lên: tệp PDF hoặc hình ảnh.</td></tr>
+          <tr><td><code>mime_type</code></td><td><code>VARCHAR(100)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Kiểu MIME cụ thể của tệp (ví dụ <code>application/pdf</code>, <code>image/png</code>).</td></tr>
+          <tr><td><code>filename</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (filename ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Tên tệp gốc khi người dùng tải lên.</td></tr>
+          <tr><td><code>storage_path</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Đường dẫn lưu trữ tệp JD trong kho tệp riêng tư.</td></tr>
+          <tr><td><code>file_size_bytes</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>&gt; 0</code></td><td>Dung lượng tệp tính bằng byte.</td></tr>
+          <tr><td><code>file_sha256</code></td><td><code>CHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (file_sha256 ~ &#x27;^[0-9A-Fa-f]{64}$&#x27;)</code></td><td>Mã băm SHA-256 dùng kiểm tra tính toàn vẹn của tệp JD.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tải tệp JD lên hệ thống.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="job_descriptions" data-cluster="2"><p class="db-table-title"><strong>Bảng 10: <code>job_descriptions</code></strong> — Lưu văn bản mô tả công việc (JD) đã trích xuất để làm đầu vào phân tích.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của bản mô tả công việc.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản tạo bản mô tả công việc này.</td></tr>
+          <tr><td><code>source_type</code></td><td><code>VARCHAR(16)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;text&#x27;,&#x27;pdf&#x27;,&#x27;image&#x27;)</code></td><td>Cách người dùng cung cấp JD: dán văn bản trực tiếp, tải tệp PDF hoặc tải ảnh.</td></tr>
+          <tr><td><code>uploaded_jd_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → uploaded_jds.id (SET NULL)</code></td><td>Mã tệp JD gốc đã tải lên (để trống nếu người dùng dán văn bản trực tiếp).</td></tr>
+          <tr><td><code>title</code></td><td><code>VARCHAR(500)</code></td><td>—</td><td>Tên vị trí tuyển dụng trích từ JD.</td></tr>
+          <tr><td><code>company</code></td><td><code>VARCHAR(255)</code></td><td>—</td><td>Tên công ty tuyển dụng để hiển thị cho người dùng dễ nhận biết.</td></tr>
+          <tr><td><code>specialization</code></td><td><code>VARCHAR(64)</code></td><td>—</td><td>Nhóm chuyên môn chính của vị trí tuyển dụng trong JD.</td></tr>
+          <tr><td><code>raw_text</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (raw_text ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Toàn bộ văn bản gốc của JD dùng để bóc tách yêu cầu và đối chiếu trích dẫn.</td></tr>
+          <tr><td><code>text_sha256</code></td><td><code>CHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (text_sha256 ~ &#x27;^[0-9A-Fa-f]{64}$&#x27;)</code></td><td>Mã băm SHA-256 của nội dung văn bản <code>raw_text</code>.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm lưu bản mô tả công việc.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="matching_analyses" data-cluster="2"><p class="db-table-title"><strong>Bảng 11: <code>matching_analyses</code></strong> — Quản lý trạng thái và thông tin xác nhận của từng phiên đối chiếu CV với JD.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của phiên phân tích đối chiếu.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản thực hiện phiên đối chiếu.</td></tr>
+          <tr><td><code>cv_snapshot_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → cv_snapshots.id (RESTRICT)</code></td><td>Mã bản chụp CV dùng trong phiên đối chiếu này.</td></tr>
+          <tr><td><code>jd_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → job_descriptions.id (RESTRICT)</code></td><td>Mã bản mô tả công việc dùng trong phiên đối chiếu này.</td></tr>
+          <tr><td><code>alignment_status</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;unknown&#x27;</code>, <code>IN (&#x27;unknown&#x27;,&#x27;same&#x27;,&#x27;overlap&#x27;,&#x27;different&#x27;)</code></td><td>Mức độ phù hợp về chuyên môn giữa CV và JD (chưa rõ, cùng ngành, giao thoa hoặc khác ngành).</td></tr>
+          <tr><td><code>alignment_explanation</code></td><td><code>TEXT</code></td><td>—</td><td>Lời giải thích về sự tương đồng hoặc khác biệt chuyên môn giữa CV và JD.</td></tr>
+          <tr><td><code>status</code></td><td><code>VARCHAR(30)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;extracting&#x27;</code>, <code>IN (&#x27;extracting&#x27;,&#x27;awaiting_confirmation&#x27;,&#x27;incompatible_domain&#x27;,&#x27;matching&#x27;,&#x27;matched&#x27;,&#x27;extraction_failed&#x27;,&#x27;matching_failed&#x27;)</code></td><td>Trạng thái xử lý hiện tại của phiên (đang trích xuất, chờ xác nhận, lệch chuyên môn, đang chấm, hoàn tất hoặc gặp lỗi).</td></tr>
+          <tr><td><code>extraction_revision</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 1</code>, <code>&gt;= 1</code></td><td>Số lần cập nhật danh sách thông tin trích xuất trước khi chấm điểm.</td></tr>
+          <tr><td><code>confirmed_revision</code></td><td><code>INTEGER</code></td><td><code>&gt;= 1</code></td><td>Phiên bản dữ liệu trích xuất mà người dùng đã kiểm tra và xác nhận.</td></tr>
+          <tr><td><code>confirmed_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm người dùng xác nhận thông tin để bắt đầu chấm điểm chính thức.</td></tr>
+          <tr><td><code>kb_version</code></td><td><code>VARCHAR(32)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Phiên bản bộ từ điển kỹ năng chuẩn hóa được áp dụng khi phân tích.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm khởi tạo phiên đối chiếu.</td></tr>
+          <tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm cập nhật trạng thái phiên gần nhất.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="matching_results" data-cluster="2"><p class="db-table-title"><strong>Bảng 12: <code>matching_results</code></strong> — Lưu điểm số và nhận xét tổng quan sau khi hoàn tất chấm điểm đối chiếu CV với JD.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>analysis_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → matching_analyses.id (CASCADE)</code></td><td>Mã phiên phân tích tương ứng (chỉ tạo bản ghi sau khi người dùng đã xác nhận dữ liệu).</td></tr>
+          <tr><td><code>confirmed_input_hash</code></td><td><code>CHAR(64)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (confirmed_input_hash ~ &#x27;^[0-9A-Fa-f]{64}$&#x27;)</code></td><td>Mã băm bộ dữ liệu đầu vào đã xác nhận để bảo đảm cùng đầu vào luôn cho cùng kết quả.</td></tr>
+          <tr><td><code>raw_score</code></td><td><code>NUMERIC(6,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (raw_score BETWEEN 0 AND 100)</code></td><td>Điểm tương thích tính theo trọng số trước khi áp dụng giới hạn điểm trần.</td></tr>
+          <tr><td><code>final_score</code></td><td><code>NUMERIC(6,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (final_score BETWEEN 0 AND 100)</code></td><td>Điểm tương thích cuối cùng (giới hạn tối đa 79 điểm nếu thiếu yêu cầu bắt buộc).</td></tr>
+          <tr><td><code>has_required_gap</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Nhận giá trị <code>TRUE</code> nếu ứng viên còn thiếu ít nhất một yêu cầu bắt buộc của JD.</td></tr>
+          <tr><td><code>classification</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;red&#x27;,&#x27;yellow&#x27;,&#x27;green&#x27;)</code></td><td>Mức phân loại độ phù hợp theo ngưỡng điểm: thấp (<code>red</code>), trung bình (<code>yellow</code>) hoặc cao (<code>green</code>).</td></tr>
+          <tr><td><code>overall_explanation</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Nhận xét tổng hợp về mức độ đáp ứng của CV so với JD.</td></tr>
+          <tr><td><code>scoring_version</code></td><td><code>VARCHAR(32)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Phiên bản công thức tính điểm đã áp dụng cho phiên này.</td></tr>
+          <tr><td><code>scored_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm hệ thống hoàn tất tính điểm.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="matching_requirements" data-cluster="2"><p class="db-table-title"><strong>Bảng 13: <code>matching_requirements</code></strong> — Lưu từng yêu cầu tuyển dụng bóc tách từ JD và mức độ đáp ứng tương ứng.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của yêu cầu tuyển dụng.</td></tr>
+          <tr><td><code>analysis_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → matching_analyses.id (CASCADE)</code></td><td>Mã phiên phân tích chứa yêu cầu này.</td></tr>
+          <tr><td><code>category</code></td><td><code>VARCHAR(30)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;technical_skill&#x27;,&#x27;soft_skill&#x27;,&#x27;experience&#x27;,&#x27;project&#x27;,&#x27;education&#x27;,&#x27;foreign_language&#x27;,&#x27;evidence_link&#x27;,&#x27;other&#x27;)</code></td><td>Nhóm phân loại yêu cầu (kỹ năng chuyên môn, kỹ năng mềm, kinh nghiệm, dự án, học vấn, ngoại ngữ...).</td></tr>
+          <tr><td><code>display_label</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (display_label ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Nội dung yêu cầu hiển thị cho người dùng kiểm tra và rà soát.</td></tr>
+          <tr><td><code>logic_operator</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;SINGLE&#x27;</code>, <code>IN (&#x27;SINGLE&#x27;,&#x27;AND&#x27;,&#x27;OR&#x27;)</code></td><td>Cách kết hợp các điều kiện con trong yêu cầu: đơn lẻ, bắt buộc đồng thời (<code>AND</code>) hoặc thay thế (<code>OR</code>).</td></tr>
+          <tr><td><code>importance</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;required&#x27;,&#x27;preferred&#x27;,&#x27;unspecified&#x27;)</code></td><td>Mức độ quan trọng của yêu cầu trong JD: bắt buộc, ưu tiên hoặc không ghi rõ.</td></tr>
+          <tr><td><code>jd_section</code></td><td><code>VARCHAR(60)</code></td><td>—</td><td>Tên mục trong JD nơi tìm thấy yêu cầu này.</td></tr>
+          <tr><td><code>jd_quote</code></td><td><code>TEXT</code></td><td>—</td><td>Câu chữ trích nguyên văn từ JD làm căn cứ cho yêu cầu.</td></tr>
+          <tr><td><code>jd_span_start</code></td><td><code>INTEGER</code></td><td><code>&gt;= 0</code></td><td>Vị trí ký tự bắt đầu của đoạn trích trong văn bản <code>raw_text</code> của JD.</td></tr>
+          <tr><td><code>jd_span_end</code></td><td><code>INTEGER</code></td><td><code>&gt;= jd_span_start</code></td><td>Vị trí ký tự kết thúc của đoạn trích trong văn bản <code>raw_text</code> của JD.</td></tr>
+          <tr><td><code>user_edited</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Đánh dấu yêu cầu này đã được người dùng chỉnh sửa ở bước xác nhận hay chưa.</td></tr>
+          <tr><td><code>fulfillment</code></td><td><code>NUMERIC(3,2)</code></td><td><code>IN (0.00, 0.25, 0.50, 1.00)</code></td><td>Mức độ đáp ứng của CV đối với yêu cầu này (từ <code>0.00</code> là chưa đáp ứng đến <code>1.00</code> là đáp ứng đầy đủ).</td></tr>
+          <tr><td><code>assessment_explanation</code></td><td><code>TEXT</code></td><td>—</td><td>Lời giải thích lý do chấm mức đáp ứng dựa trên thông tin trong CV.</td></tr>
+          <tr><td><code>sort_order</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 0</code></td><td>Thứ tự hiển thị của yêu cầu trong bảng kết quả.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="requirement_conditions" data-cluster="2"><p class="db-table-title"><strong>Bảng 14: <code>requirement_conditions</code></strong> — Tách mỗi yêu cầu của JD thành từng điều kiện cụ thể để chấm điểm chính xác.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của điều kiện con.</td></tr>
+          <tr><td><code>requirement_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → matching_requirements.id (CASCADE)</code></td><td>Mã yêu cầu tuyển dụng cha chứa điều kiện này.</td></tr>
+          <tr><td><code>feature_key</code></td><td><code>VARCHAR(80)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Nhóm tiêu chí kỹ thuật dùng để đối chiếu trong bộ từ điển kỹ năng.</td></tr>
+          <tr><td><code>canonical_code</code></td><td><code>VARCHAR(100)</code></td><td>—</td><td>Mã kỹ năng chuẩn hóa (ví dụ <code>SKL_REACT</code>, <code>SKL_DOCKER</code>) dùng để tra cứu học liệu.</td></tr>
+          <tr><td><code>condition_label</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (condition_label ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Nội dung mô tả cụ thể của điều kiện con.</td></tr>
+          <tr><td><code>target_value_text</code></td><td><code>VARCHAR(150)</code></td><td>—</td><td>Mức yêu cầu định lượng nếu có (ví dụ <code>GPA &gt;= 3.0/4.0</code>, <code>IELTS 6.5</code>).</td></tr>
+          <tr><td><code>fulfillment</code></td><td><code>NUMERIC(3,2)</code></td><td><code>IN (0.00, 0.25, 0.50, 1.00)</code></td><td>Mức độ đáp ứng riêng của điều kiện con này.</td></tr>
+          <tr><td><code>sort_order</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 0</code></td><td>Thứ tự của điều kiện con bên trong yêu cầu cha.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="cv_evidences" data-cluster="2"><p class="db-table-title"><strong>Bảng 15: <code>cv_evidences</code></strong> — Lưu các đoạn trích trong CV làm bằng chứng cho từng điều kiện của JD.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của bằng chứng trích từ CV.</td></tr>
+          <tr><td><code>condition_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → requirement_conditions.id (CASCADE)</code></td><td>Mã điều kiện con được đoạn bằng chứng này chứng minh.</td></tr>
+          <tr><td><code>cv_section</code></td><td><code>VARCHAR(40)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Mục trong CV chứa bằng chứng (ví dụ dự án, kinh nghiệm, kỹ năng, học vấn).</td></tr>
+          <tr><td><code>evidence_type</code></td><td><code>VARCHAR(30)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;keyword_only&#x27;,&#x27;practical_contribution&#x27;,&#x27;formal_credential&#x27;)</code></td><td>Độ mạnh của bằng chứng: chỉ nêu tên từ khóa, có mô tả vận dụng thực tế hoặc có chứng chỉ chính thức.</td></tr>
+          <tr><td><code>cv_quote</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Đoạn văn bản trích nguyên văn từ bản chụp CV.</td></tr>
+          <tr><td><code>span_start</code></td><td><code>INTEGER</code></td><td><code>&gt;= 0</code></td><td>Vị trí ký tự bắt đầu của đoạn trích trong mục CV tương ứng.</td></tr>
+          <tr><td><code>span_end</code></td><td><code>INTEGER</code></td><td><code>&gt;= span_start</code></td><td>Vị trí ký tự kết thúc của đoạn trích trong mục CV tương ứng.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="skill_gap_recommendations" data-cluster="2"><p class="db-table-title"><strong>Bảng 16: <code>skill_gap_recommendations</code></strong> — Lưu gợi ý cải thiện CV và lộ trình bù đắp cho từng yêu cầu chưa đáp ứng đủ.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của mục gợi ý bù đắp kỹ năng.</td></tr>
+          <tr><td><code>requirement_item_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code>, <code class="key-badge key-fk">FK → matching_requirements.id (CASCADE)</code></td><td>Mã yêu cầu tuyển dụng chưa đạt mức tối đa gắn với gợi ý này.</td></tr>
+          <tr><td><code>capability_status</code></td><td><code>VARCHAR(30)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;undetermined&#x27;</code>, <code>IN (&#x27;cv_presentation_gap&#x27;,&#x27;skill_deficit&#x27;,&#x27;undetermined&#x27;)</code></td><td>Nguyên nhân thiếu hụt: đã có năng lực nhưng chưa ghi rõ trong CV, thực sự thiếu kỹ năng hoặc chưa xác định.</td></tr>
+          <tr><td><code>profile_evidence_source</code></td><td><code>VARCHAR(40)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;none&#x27;</code>, <code>IN (&#x27;none&#x27;,&#x27;user_profile&#x27;,&#x27;user_achievement&#x27;,&#x27;both&#x27;)</code></td><td>Nguồn dữ liệu ngoài CV tìm thấy năng lực liên quan (hồ sơ cá nhân, ngân hàng thành tựu hoặc cả hai).</td></tr>
+          <tr><td><code>profile_evidence_note</code></td><td><code>TEXT</code></td><td>—</td><td>Tóm tắt thông tin liên quan tìm thấy trong hồ sơ hoặc thành tựu của người dùng.</td></tr>
+          <tr><td><code>user_confirmed_context</code></td><td><code>TEXT</code></td><td>—</td><td>Thông tin bổ sung do người dùng xác nhận thêm về kinh nghiệm thực tế ngoài CV.</td></tr>
+          <tr><td><code>cv_presentation_advice</code></td><td><code>TEXT</code></td><td>—</td><td>Gợi ý cách trình bày bổ sung vào CV nếu người dùng đã có sẵn kỹ năng đó.</td></tr>
+          <tr><td><code>learning_plan_advice</code></td><td><code>TEXT</code></td><td>—</td><td>Lộ trình kiến thức và bài tập thực hành gợi ý để bù đắp kỹ năng còn thiếu.</td></tr>
+          <tr><td><code>generation_status</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;pending&#x27;</code>, <code>IN (&#x27;pending&#x27;,&#x27;completed&#x27;,&#x27;failed&#x27;)</code></td><td>Trạng thái tạo gợi ý (đang xử lý, đã hoàn tất hoặc gặp lỗi).</td></tr>
+          <tr><td><code>error_message</code></td><td><code>TEXT</code></td><td>—</td><td>Nội dung thông báo lỗi nếu quá trình tạo gợi ý hoặc tra cứu tài liệu không thành công.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo mục gợi ý.</td></tr>
+          <tr><td><code>updated_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm cập nhật mục gợi ý gần nhất.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="recommended_links" data-cluster="2"><p class="db-table-title"><strong>Bảng 17: <code>recommended_links</code></strong> — Lưu danh sách liên kết tài liệu học tập truy xuất từ kho Qdrant cho từng gợi ý.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của liên kết tài liệu học tập.</td></tr>
+          <tr><td><code>recommendation_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → skill_gap_recommendations.id (CASCADE)</code></td><td>Mã mục gợi ý kỹ năng chứa liên kết tài liệu này.</td></tr>
+          <tr><td><code>title</code></td><td><code>VARCHAR(300)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tiêu đề bài viết hoặc tài liệu học tập.</td></tr>
+          <tr><td><code>provider_name</code></td><td><code>VARCHAR(150)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tên đơn vị hoặc trang phát hành tài liệu (ví dụ tài liệu chính thức của công nghệ).</td></tr>
+          <tr><td><code>url</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (url ~* &#x27;^https?://[^[:space:]/?#]+([/?#][^[:space:]]*)?$&#x27;)</code></td><td>Đường dẫn trực tiếp tới tài liệu học tập lấy từ kho Qdrant.</td></tr>
+          <tr><td><code>relevance_note</code></td><td><code>TEXT</code></td><td>—</td><td>Ghi chú ngắn giải thích tài liệu này giúp ích gì cho kỹ năng còn thiếu.</td></tr>
+          <tr><td><code>display_order</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 0</code></td><td>Thứ tự hiển thị của tài liệu trong danh sách gợi ý.</td></tr></tbody></table></div></article>
       </details>
       <details class="db-cluster-group" data-cluster="3">
         <summary class="cluster-heading cluster-3">Cụm 3: Job Tracking (5 bảng)</summary>
-        <article class="db-table-card" data-table="job_sources" data-cluster="3"><p class="db-table-title"><strong>Bảng 18: <code>job_sources</code></strong> — Lưu danh sách các nguồn và kênh đăng tin tuyển dụng trên hệ thống.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của nguồn tuyển dụng.</td></tr><tr><td><code>name</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tên công ty, trang tuyển dụng hoặc cộng đồng đăng tin.</td></tr><tr><td><code>source</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;facebook&#x27;,&#x27;linkedin&#x27;,&#x27;TopCV&#x27;)</code></td><td>Nền tảng gốc của nguồn tin (Facebook, LinkedIn hoặc TopCV).</td></tr><tr><td><code>url</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Đường dẫn chuẩn hóa của nguồn tuyển dụng.</td></tr><tr><td><code>access_status</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;unknown&#x27;</code>, <code>IN (&#x27;unknown&#x27;,&#x27;accessible&#x27;,&#x27;inaccessible&#x27;)</code></td><td>Tình trạng kết nối tới nguồn trong lần kiểm tra gần nhất (chưa rõ, truy cập được hoặc không truy cập được).</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="job_opportunities" data-cluster="3"><p class="db-table-title"><strong>Bảng 19: <code>job_opportunities</code></strong> — Lưu thông tin chi tiết của các tin tuyển dụng đã thu thập được.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của tin tuyển dụng.</td></tr><tr><td><code>source_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → job_sources.id (RESTRICT)</code></td><td>Mã nguồn tuyển dụng nơi đăng bài viết này.</td></tr><tr><td><code>url</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code>, <code>CHECK (url ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Đường dẫn bài đăng gốc, đồng thời dùng để tránh lưu trùng tin.</td></tr><tr><td><code>title</code></td><td><code>VARCHAR(500)</code></td><td>—</td><td>Tiêu đề vị trí tuyển dụng.</td></tr><tr><td><code>raw_content</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Toàn bộ nội dung bài đăng gốc tại thời điểm thu thập.</td></tr><tr><td><code>locations</code></td><td><code>JSONB</code></td><td><code>CHECK (jsonb_typeof(locations) = &#x27;array&#x27;)</code></td><td>Danh sách tỉnh/thành phố hoặc khu vực làm việc.</td></tr><tr><td><code>requirements</code></td><td><code>TEXT</code></td><td>—</td><td>Bản tóm tắt các yêu cầu ứng tuyển trích từ bài đăng.</td></tr><tr><td><code>deadline_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời hạn nộp hồ sơ ứng tuyển (để trống nếu bài đăng không nêu rõ hạn nộp).</td></tr><tr><td><code>published_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm bài tuyển dụng được đăng trên nguồn gốc.</td></tr><tr><td><code>required_skills</code></td><td><code>TEXT[]</code></td><td>—</td><td>Danh sách các kỹ năng yêu cầu trích xuất từ bài đăng.</td></tr><tr><td><code>min_experience_months</code></td><td><code>INTEGER</code></td><td><code>&gt;= 0</code></td><td>Số tháng kinh nghiệm tối thiểu mà tin tuyển dụng yêu cầu.</td></tr><tr><td><code>education_requirement</code></td><td><code>TEXT</code></td><td>—</td><td>Yêu cầu về trình độ học vấn hoặc chuyên ngành.</td></tr></tbody></table></div><blockquote class="table-note"><em>Ghi chú:</em> Trạng thái còn hạn hay hết hạn của tin không lưu cố định thành cột riêng mà được xác định bằng cách so sánh <code>deadline_at</code> với thời điểm xem tin (nếu <code>deadline_at</code> để trống thì hiển thị là chưa rõ hạn nộp).</blockquote></article>
-        <article class="db-table-card" data-table="users_follow" data-cluster="3"><p class="db-table-title"><strong>Bảng 20: <code>users_follow</code></strong> — Lưu danh sách các nguồn tuyển dụng mà từng người dùng đang theo dõi.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK (user_id, source_id)</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản người dùng đăng ký theo dõi nguồn.</td></tr><tr><td><code>source_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK (user_id, source_id)</code>, <code class="key-badge key-fk">FK → job_sources.id (RESTRICT)</code></td><td>Mã nguồn tuyển dụng được người dùng theo dõi.</td></tr><tr><td><code>status</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;active&#x27;</code>, <code>IN (&#x27;active&#x27;,&#x27;paused&#x27;)</code></td><td>Trạng thái nhận thông báo từ nguồn này: đang bật (<code>active</code>) hoặc tạm dừng (<code>paused</code>).</td></tr><tr><td><code>followed_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm người dùng bắt đầu theo dõi nguồn.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="users_saved_posts" data-cluster="3"><p class="db-table-title"><strong>Bảng 21: <code>users_saved_posts</code></strong> — Lưu danh sách các tin tuyển dụng mà người dùng đã đánh dấu lưu lại để xem sau.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK (user_id, job_id)</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản người dùng thực hiện lưu tin.</td></tr><tr><td><code>job_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK (user_id, job_id)</code>, <code class="key-badge key-fk">FK → job_opportunities.id (RESTRICT)</code></td><td>Mã tin tuyển dụng được lưu lại.</td></tr><tr><td><code>saved_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm lưu tin (đặt về trống nếu người dùng bỏ lưu).</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="notifications" data-cluster="3"><p class="db-table-title"><strong>Bảng 22: <code>notifications</code></strong> — Lưu thông báo gửi tới người dùng khi có tin tuyển dụng mới phù hợp từ nguồn đang theo dõi.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của thông báo.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code>, <code class="key-badge key-uk">UK1 (user_id, job_id)</code></td><td>Mã tài khoản nhận thông báo (mỗi tin chỉ tạo tối đa một thông báo cho mỗi người dùng).</td></tr><tr><td><code>job_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → job_opportunities.id (RESTRICT)</code>, <code class="key-badge key-uk">UK1 (user_id, job_id)</code></td><td>Mã tin tuyển dụng gắn với thông báo.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm hệ thống tạo thông báo.</td></tr><tr><td><code>read_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm người dùng đã mở xem thông báo (để trống nếu chưa đọc).</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="job_sources" data-cluster="3"><p class="db-table-title"><strong>Bảng 18: <code>job_sources</code></strong> — Lưu danh sách các nguồn và kênh đăng tin tuyển dụng trên hệ thống.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của nguồn tuyển dụng.</td></tr>
+          <tr><td><code>name</code></td><td><code>VARCHAR(255)</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tên công ty, trang tuyển dụng hoặc cộng đồng đăng tin.</td></tr>
+          <tr><td><code>source</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;facebook&#x27;,&#x27;linkedin&#x27;,&#x27;TopCV&#x27;)</code></td><td>Nền tảng gốc của nguồn tin (Facebook, LinkedIn hoặc TopCV).</td></tr>
+          <tr><td><code>url</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Đường dẫn chuẩn hóa của nguồn tuyển dụng.</td></tr>
+          <tr><td><code>access_status</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;unknown&#x27;</code>, <code>IN (&#x27;unknown&#x27;,&#x27;accessible&#x27;,&#x27;inaccessible&#x27;)</code></td><td>Tình trạng kết nối tới nguồn trong lần kiểm tra gần nhất (chưa rõ, truy cập được hoặc không truy cập được).</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="job_opportunities" data-cluster="3"><p class="db-table-title"><strong>Bảng 19: <code>job_opportunities</code></strong> — Lưu thông tin chi tiết của các tin tuyển dụng đã thu thập được.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của tin tuyển dụng.</td></tr>
+          <tr><td><code>source_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → job_sources.id (RESTRICT)</code></td><td>Mã nguồn tuyển dụng nơi đăng bài viết này.</td></tr>
+          <tr><td><code>url</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code>, <code>CHECK (url ~ &#x27;[^[:space:]]&#x27;)</code></td><td>Đường dẫn bài đăng gốc, đồng thời dùng để tránh lưu trùng tin.</td></tr>
+          <tr><td><code>title</code></td><td><code>VARCHAR(500)</code></td><td>—</td><td>Tiêu đề vị trí tuyển dụng.</td></tr>
+          <tr><td><code>raw_content</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Toàn bộ nội dung bài đăng gốc tại thời điểm thu thập.</td></tr>
+          <tr><td><code>locations</code></td><td><code>JSONB</code></td><td><code>CHECK (jsonb_typeof(locations) = &#x27;array&#x27;)</code></td><td>Danh sách tỉnh/thành phố hoặc khu vực làm việc.</td></tr>
+          <tr><td><code>requirements</code></td><td><code>TEXT</code></td><td>—</td><td>Bản tóm tắt các yêu cầu ứng tuyển trích từ bài đăng.</td></tr>
+          <tr><td><code>deadline_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời hạn nộp hồ sơ ứng tuyển (để trống nếu bài đăng không nêu rõ hạn nộp).</td></tr>
+          <tr><td><code>published_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm bài tuyển dụng được đăng trên nguồn gốc.</td></tr>
+          <tr><td><code>required_skills</code></td><td><code>TEXT[]</code></td><td>—</td><td>Danh sách các kỹ năng yêu cầu trích xuất từ bài đăng.</td></tr>
+          <tr><td><code>min_experience_months</code></td><td><code>INTEGER</code></td><td><code>&gt;= 0</code></td><td>Số tháng kinh nghiệm tối thiểu mà tin tuyển dụng yêu cầu.</td></tr>
+          <tr><td><code>education_requirement</code></td><td><code>TEXT</code></td><td>—</td><td>Yêu cầu về trình độ học vấn hoặc chuyên ngành.</td></tr></tbody></table></div><blockquote class="table-note"><em>Ghi chú:</em> Trạng thái còn hạn hay hết hạn của tin không lưu cố định thành cột riêng mà được xác định bằng cách so sánh <code>deadline_at</code> với thời điểm xem tin (nếu <code>deadline_at</code> để trống thì hiển thị là chưa rõ hạn nộp).</blockquote></article>
+        <article class="db-table-card" data-table="users_follow" data-cluster="3"><p class="db-table-title"><strong>Bảng 20: <code>users_follow</code></strong> — Lưu danh sách các nguồn tuyển dụng mà từng người dùng đang theo dõi.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK (user_id, source_id)</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản người dùng đăng ký theo dõi nguồn.</td></tr>
+          <tr><td><code>source_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK (user_id, source_id)</code>, <code class="key-badge key-fk">FK → job_sources.id (RESTRICT)</code></td><td>Mã nguồn tuyển dụng được người dùng theo dõi.</td></tr>
+          <tr><td><code>status</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;active&#x27;</code>, <code>IN (&#x27;active&#x27;,&#x27;paused&#x27;)</code></td><td>Trạng thái nhận thông báo từ nguồn này: đang bật (<code>active</code>) hoặc tạm dừng (<code>paused</code>).</td></tr>
+          <tr><td><code>followed_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm người dùng bắt đầu theo dõi nguồn.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="users_saved_posts" data-cluster="3"><p class="db-table-title"><strong>Bảng 21: <code>users_saved_posts</code></strong> — Lưu danh sách các tin tuyển dụng mà người dùng đã đánh dấu lưu lại để xem sau.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK (user_id, job_id)</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản người dùng thực hiện lưu tin.</td></tr>
+          <tr><td><code>job_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK (user_id, job_id)</code>, <code class="key-badge key-fk">FK → job_opportunities.id (RESTRICT)</code></td><td>Mã tin tuyển dụng được lưu lại.</td></tr>
+          <tr><td><code>saved_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm lưu tin (đặt về trống nếu người dùng bỏ lưu).</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="notifications" data-cluster="3"><p class="db-table-title"><strong>Bảng 22: <code>notifications</code></strong> — Lưu thông báo gửi tới người dùng khi có tin tuyển dụng mới phù hợp từ nguồn đang theo dõi.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của thông báo.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code>, <code class="key-badge key-uk">UK1 (user_id, job_id)</code></td><td>Mã tài khoản nhận thông báo (mỗi tin chỉ tạo tối đa một thông báo cho mỗi người dùng).</td></tr>
+          <tr><td><code>job_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → job_opportunities.id (RESTRICT)</code>, <code class="key-badge key-uk">UK1 (user_id, job_id)</code></td><td>Mã tin tuyển dụng gắn với thông báo.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm hệ thống tạo thông báo.</td></tr>
+          <tr><td><code>read_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm người dùng đã mở xem thông báo (để trống nếu chưa đọc).</td></tr></tbody></table></div></article>
       </details>
       <details class="db-cluster-group" data-cluster="4">
         <summary class="cluster-heading cluster-4">Cụm 4: Voice Mock Interview (5 bảng)</summary>
-        <article class="db-table-card" data-table="interview_question_providers" data-cluster="4"><p class="db-table-title"><strong>Bảng 23: <code>interview_question_providers</code></strong> — Lưu thông tin nguồn gốc và giấy phép của các bộ câu hỏi phỏng vấn.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của nguồn cung cấp bộ câu hỏi.</td></tr><tr><td><code>name</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tên đơn vị, tác giả hoặc kho tài liệu cung cấp câu hỏi.</td></tr><tr><td><code>url</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Đường dẫn tới nguồn gốc của bộ câu hỏi.</td></tr><tr><td><code>license</code></td><td><code>TEXT</code></td><td>—</td><td>Thông tin giấy phép sử dụng của bộ câu hỏi (nếu có).</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="interview_questions" data-cluster="4"><p class="db-table-title"><strong>Bảng 24: <code>interview_questions</code></strong> — Lưu ngân hàng câu hỏi phỏng vấn mẫu bằng tiếng Việt và tiếng Anh.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của câu hỏi trong ngân hàng câu hỏi.</td></tr><tr><td><code>source_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → interview_question_providers.id (RESTRICT)</code></td><td>Mã nguồn cung cấp câu hỏi này.</td></tr><tr><td><code>content_eng</code></td><td><code>TEXT</code></td><td>—</td><td>Nội dung câu hỏi bằng tiếng Anh.</td></tr><tr><td><code>content_vie</code></td><td><code>TEXT</code></td><td>—</td><td>Nội dung câu hỏi bằng tiếng Việt.</td></tr><tr><td><code>question_tag</code></td><td><code>JSONB</code></td><td>—</td><td>Nhãn phân loại vị trí chuyên môn và chủ đề kiến thức của câu hỏi.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="interview_sessions" data-cluster="4"><p class="db-table-title"><strong>Bảng 25: <code>interview_sessions</code></strong> — Lưu cấu hình, tiến độ và bản chụp CV ngữ cảnh của từng buổi luyện phỏng vấn.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của phiên luyện phỏng vấn.</td></tr><tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản người dùng tham gia phỏng vấn.</td></tr><tr><td><code>source_cv_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → cvs.id (SET NULL)</code></td><td>Mã CV người dùng chọn làm ngữ cảnh đặt câu hỏi (để trống nếu không dùng CV).</td></tr><tr><td><code>cv_snapshot</code></td><td><code>JSONB</code></td><td><code>CHECK (jsonb_typeof(cv_snapshot) = &#x27;object&#x27;)</code></td><td>Bản sao tóm tắt nội dung CV tại thời điểm bắt đầu phiên phỏng vấn.</td></tr><tr><td><code>position</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;FRONTEND&#x27;,&#x27;BACKEND&#x27;,&#x27;FULLSTACK&#x27;,&#x27;MOBILE&#x27;,&#x27;AI_DATA&#x27;)</code></td><td>Vị trí chuyên môn mà người dùng chọn để luyện phỏng vấn.</td></tr><tr><td><code>level</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;INTERN&#x27;,&#x27;FRESHER&#x27;)</code></td><td>Cấp độ ứng tuyển: thực tập sinh (<code>INTERN</code>) hoặc mới ra trường (<code>FRESHER</code>).</td></tr><tr><td><code>language</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;vi&#x27;,&#x27;en&#x27;)</code></td><td>Ngôn ngữ sử dụng cho câu hỏi, nhận dạng giọng nói và giọng đọc trong phiên.</td></tr><tr><td><code>target_question_count</code></td><td><code>SMALLINT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 6</code>, <code>CHECK (target_question_count BETWEEN 5 AND 8)</code></td><td>Tổng số câu hỏi dự kiến trong buổi phỏng vấn.</td></tr><tr><td><code>status</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;SETUP&#x27;</code>, <code>IN (&#x27;SETUP&#x27;,&#x27;IN_PROGRESS&#x27;,&#x27;ENDED&#x27;,&#x27;EVALUATED&#x27;,&#x27;REPORT_FAILED&#x27;)</code></td><td>Trạng thái của phiên (mới khởi tạo, đang diễn ra, đã kết thúc, đã có báo cáo hoặc lỗi tạo báo cáo).</td></tr><tr><td><code>interview_plan</code></td><td><code>JSONB</code></td><td><code>CHECK (jsonb_typeof(interview_plan) = &#x27;object&#x27;)</code></td><td>Kế hoạch phân bổ số lượng câu hỏi và chủ đề theo từng giai đoạn mở đầu, chuyên môn và kết thúc.</td></tr><tr><td><code>pending_next_question</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Đánh dấu hệ thống đang tạo câu hỏi tiếp theo để tránh gửi yêu cầu trùng lặp.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm người dùng tạo phiên phỏng vấn.</td></tr><tr><td><code>started_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm bắt đầu phát câu hỏi đầu tiên.</td></tr><tr><td><code>ended_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm kết thúc buổi phỏng vấn.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="interview_turns" data-cluster="4"><p class="db-table-title"><strong>Bảng 26: <code>interview_turns</code></strong> — Lưu từng lượt hỏi đáp, tệp ghi âm tạm và văn bản nhận dạng giọng nói trong phiên phỏng vấn.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của lượt hỏi đáp.</td></tr><tr><td><code>session_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → interview_sessions.id (CASCADE)</code>, <code class="key-badge key-uk">UK1 (session_id, turn_order)</code></td><td>Mã phiên phỏng vấn chứa lượt hỏi này.</td></tr><tr><td><code>source_question_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → interview_questions.id (SET NULL)</code></td><td>Mã câu hỏi mẫu dùng làm gốc tham khảo trong ngân hàng câu hỏi (nếu có).</td></tr><tr><td><code>turn_order</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>&gt;= 1</code>, <code class="key-badge key-uk">UK1 (session_id, turn_order)</code></td><td>Số thứ tự của câu hỏi trong phiên phỏng vấn.</td></tr><tr><td><code>stage</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;OPENING&#x27;,&#x27;TECHNICAL&#x27;,&#x27;CLOSING&#x27;)</code></td><td>Giai đoạn của câu hỏi: mở đầu, hỏi chuyên môn hoặc kết thúc.</td></tr><tr><td><code>question_text</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Nội dung câu hỏi hệ thống đặt ra cho ứng viên ở lượt này.</td></tr><tr><td><code>draft_answer_text</code></td><td><code>TEXT</code></td><td>—</td><td>Bản chép lời tạm thời nhận dạng nhanh bằng Whisper STT ngay sau khi người dùng trả lời.</td></tr><tr><td><code>final_answer_text</code></td><td><code>TEXT</code></td><td>—</td><td>Bản chép lời hoàn chỉnh xử lý lại bằng Qwen ASR dùng để chấm điểm cuối phiên.</td></tr><tr><td><code>audio_storage_path</code></td><td><code>TEXT</code></td><td>—</td><td>Đường dẫn tệp ghi âm tạm lưu lại để xử lý nhận dạng chính xác sau khi kết thúc phiên.</td></tr><tr><td><code>elapsed_seconds</code></td><td><code>NUMERIC(8,2)</code></td><td><code>&gt;= 0</code></td><td>Thời lượng trả lời thực tế của ứng viên tính bằng giây (tối đa 180 giây mỗi câu).</td></tr><tr><td><code>timed_out</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Nhận giá trị <code>TRUE</code> nếu lượt trả lời tự động dừng do hết thời gian tối đa 180 giây.</td></tr><tr><td><code>cv_based</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Cho biết câu hỏi này có được đặt dựa trên dự án/kỹ năng trong CV của ứng viên hay không.</td></tr><tr><td><code>asked_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm hệ thống phát câu hỏi.</td></tr><tr><td><code>answered_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm ứng viên hoàn tất nộp câu trả lời.</td></tr></tbody></table></div></article>
-        <article class="db-table-card" data-table="interview_reports" data-cluster="4"><p class="db-table-title"><strong>Bảng 27: <code>interview_reports</code></strong> — Lưu kết quả chấm điểm và nhận xét chi tiết sau khi kết thúc phiên phỏng vấn.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>session_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → interview_sessions.id (CASCADE)</code></td><td>Mã phiên phỏng vấn tương ứng (mỗi phiên có tối đa một báo cáo tổng kết).</td></tr><tr><td><code>technical_score</code></td><td><code>NUMERIC(5,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (technical_score BETWEEN 0 AND 100)</code></td><td>Điểm đánh giá kiến thức chuyên môn (chiếm trọng số 50%).</td></tr><tr><td><code>problem_solving_score</code></td><td><code>NUMERIC(5,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (problem_solving_score BETWEEN 0 AND 100)</code></td><td>Điểm đánh giá tư duy giải quyết vấn đề (chiếm trọng số 30%).</td></tr><tr><td><code>communication_score</code></td><td><code>NUMERIC(5,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (communication_score BETWEEN 0 AND 100)</code></td><td>Điểm đánh giá khả năng trình bày và phản xạ giao tiếp (chiếm trọng số 20%).</td></tr><tr><td><code>overall_score</code></td><td><code>NUMERIC(5,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (overall_score BETWEEN 0 AND 100)</code></td><td>Điểm tổng kết tính theo công thức trọng số cố định từ ba tiêu chí trên.</td></tr><tr><td><code>band</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;RED&#x27;,&#x27;YELLOW&#x27;,&#x27;GREEN&#x27;)</code></td><td>Mức xếp loại kết quả luyện tập theo thang màu: cần cải thiện nhiều (<code>RED</code>), đạt mức khá (<code>YELLOW</code>) hoặc tốt (<code>GREEN</code>).</td></tr><tr><td><code>strengths</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(strengths) = &#x27;array&#x27;)</code></td><td>Danh sách các điểm mạnh ghi nhận được qua phần trả lời của ứng viên.</td></tr><tr><td><code>knowledge_gaps</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(knowledge_gaps) = &#x27;array&#x27;)</code></td><td>Danh sách các phần kiến thức ứng viên trả lời chưa rõ hoặc còn thiếu.</td></tr><tr><td><code>suggested_answers</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(suggested_answers) = &#x27;array&#x27;)</code></td><td>Gợi ý cách trả lời đầy đủ và thuyết phục hơn cho từng câu hỏi trong phiên.</td></tr><tr><td><code>review_topics</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(review_topics) = &#x27;array&#x27;)</code></td><td>Danh sách các chủ đề kiến thức trọng tâm ứng viên nên ôn tập thêm.</td></tr><tr><td><code>recommendation</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Lời khuyên tổng quát dành cho ứng viên sau buổi luyện phỏng vấn.</td></tr><tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo xong báo cáo tổng kết.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="interview_question_providers" data-cluster="4"><p class="db-table-title"><strong>Bảng 23: <code>interview_question_providers</code></strong> — Lưu thông tin nguồn gốc và giấy phép của các bộ câu hỏi phỏng vấn.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của nguồn cung cấp bộ câu hỏi.</td></tr>
+          <tr><td><code>name</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Tên đơn vị, tác giả hoặc kho tài liệu cung cấp câu hỏi.</td></tr>
+          <tr><td><code>url</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-uk">UK</code></td><td>Đường dẫn tới nguồn gốc của bộ câu hỏi.</td></tr>
+          <tr><td><code>license</code></td><td><code>TEXT</code></td><td>—</td><td>Thông tin giấy phép sử dụng của bộ câu hỏi (nếu có).</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="interview_questions" data-cluster="4"><p class="db-table-title"><strong>Bảng 24: <code>interview_questions</code></strong> — Lưu ngân hàng câu hỏi phỏng vấn mẫu bằng tiếng Việt và tiếng Anh.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của câu hỏi trong ngân hàng câu hỏi.</td></tr>
+          <tr><td><code>source_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → interview_question_providers.id (RESTRICT)</code></td><td>Mã nguồn cung cấp câu hỏi này.</td></tr>
+          <tr><td><code>content_eng</code></td><td><code>TEXT</code></td><td>—</td><td>Nội dung câu hỏi bằng tiếng Anh.</td></tr>
+          <tr><td><code>content_vie</code></td><td><code>TEXT</code></td><td>—</td><td>Nội dung câu hỏi bằng tiếng Việt.</td></tr>
+          <tr><td><code>question_tag</code></td><td><code>JSONB</code></td><td>—</td><td>Nhãn phân loại vị trí chuyên môn và chủ đề kiến thức của câu hỏi.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="interview_sessions" data-cluster="4"><p class="db-table-title"><strong>Bảng 25: <code>interview_sessions</code></strong> — Lưu cấu hình, tiến độ và bản chụp CV ngữ cảnh của từng buổi luyện phỏng vấn.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của phiên luyện phỏng vấn.</td></tr>
+          <tr><td><code>user_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → users.id (CASCADE)</code></td><td>Mã tài khoản người dùng tham gia phỏng vấn.</td></tr>
+          <tr><td><code>source_cv_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → cvs.id (SET NULL)</code></td><td>Mã CV người dùng chọn làm ngữ cảnh đặt câu hỏi (để trống nếu không dùng CV).</td></tr>
+          <tr><td><code>cv_snapshot</code></td><td><code>JSONB</code></td><td><code>CHECK (jsonb_typeof(cv_snapshot) = &#x27;object&#x27;)</code></td><td>Bản sao tóm tắt nội dung CV tại thời điểm bắt đầu phiên phỏng vấn.</td></tr>
+          <tr><td><code>position</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;FRONTEND&#x27;,&#x27;BACKEND&#x27;,&#x27;FULLSTACK&#x27;,&#x27;MOBILE&#x27;,&#x27;AI_DATA&#x27;)</code></td><td>Vị trí chuyên môn mà người dùng chọn để luyện phỏng vấn.</td></tr>
+          <tr><td><code>level</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;INTERN&#x27;,&#x27;FRESHER&#x27;)</code></td><td>Cấp độ ứng tuyển: thực tập sinh (<code>INTERN</code>) hoặc mới ra trường (<code>FRESHER</code>).</td></tr>
+          <tr><td><code>language</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;vi&#x27;,&#x27;en&#x27;)</code></td><td>Ngôn ngữ sử dụng cho câu hỏi, nhận dạng giọng nói và giọng đọc trong phiên.</td></tr>
+          <tr><td><code>target_question_count</code></td><td><code>SMALLINT</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT 6</code>, <code>CHECK (target_question_count BETWEEN 5 AND 8)</code></td><td>Tổng số câu hỏi dự kiến trong buổi phỏng vấn.</td></tr>
+          <tr><td><code>status</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;SETUP&#x27;</code>, <code>IN (&#x27;SETUP&#x27;,&#x27;IN_PROGRESS&#x27;,&#x27;ENDED&#x27;,&#x27;EVALUATED&#x27;,&#x27;REPORT_FAILED&#x27;)</code></td><td>Trạng thái của phiên (mới khởi tạo, đang diễn ra, đã kết thúc, đã có báo cáo hoặc lỗi tạo báo cáo).</td></tr>
+          <tr><td><code>interview_plan</code></td><td><code>JSONB</code></td><td><code>CHECK (jsonb_typeof(interview_plan) = &#x27;object&#x27;)</code></td><td>Kế hoạch phân bổ số lượng câu hỏi và chủ đề theo từng giai đoạn mở đầu, chuyên môn và kết thúc.</td></tr>
+          <tr><td><code>pending_next_question</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Đánh dấu hệ thống đang tạo câu hỏi tiếp theo để tránh gửi yêu cầu trùng lặp.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm người dùng tạo phiên phỏng vấn.</td></tr>
+          <tr><td><code>started_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm bắt đầu phát câu hỏi đầu tiên.</td></tr>
+          <tr><td><code>ended_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm kết thúc buổi phỏng vấn.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="interview_turns" data-cluster="4"><p class="db-table-title"><strong>Bảng 26: <code>interview_turns</code></strong> — Lưu từng lượt hỏi đáp, tệp ghi âm tạm và văn bản nhận dạng giọng nói trong phiên phỏng vấn.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code>DEFAULT gen_random_uuid()</code></td><td>Mã định danh của lượt hỏi đáp.</td></tr>
+          <tr><td><code>session_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code class="key-badge key-fk">FK → interview_sessions.id (CASCADE)</code>, <code class="key-badge key-uk">UK1 (session_id, turn_order)</code></td><td>Mã phiên phỏng vấn chứa lượt hỏi này.</td></tr>
+          <tr><td><code>source_question_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-fk">FK → interview_questions.id (SET NULL)</code></td><td>Mã câu hỏi mẫu dùng làm gốc tham khảo trong ngân hàng câu hỏi (nếu có).</td></tr>
+          <tr><td><code>turn_order</code></td><td><code>INTEGER</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>&gt;= 1</code>, <code class="key-badge key-uk">UK1 (session_id, turn_order)</code></td><td>Số thứ tự của câu hỏi trong phiên phỏng vấn.</td></tr>
+          <tr><td><code>stage</code></td><td><code>VARCHAR(20)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;OPENING&#x27;,&#x27;TECHNICAL&#x27;,&#x27;CLOSING&#x27;)</code></td><td>Giai đoạn của câu hỏi: mở đầu, hỏi chuyên môn hoặc kết thúc.</td></tr>
+          <tr><td><code>question_text</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Nội dung câu hỏi hệ thống đặt ra cho ứng viên ở lượt này.</td></tr>
+          <tr><td><code>draft_answer_text</code></td><td><code>TEXT</code></td><td>—</td><td>Bản chép lời tạm thời nhận dạng nhanh bằng Whisper STT ngay sau khi người dùng trả lời.</td></tr>
+          <tr><td><code>final_answer_text</code></td><td><code>TEXT</code></td><td>—</td><td>Bản chép lời hoàn chỉnh xử lý lại bằng Qwen ASR dùng để chấm điểm cuối phiên.</td></tr>
+          <tr><td><code>audio_storage_path</code></td><td><code>TEXT</code></td><td>—</td><td>Đường dẫn tệp ghi âm tạm lưu lại để xử lý nhận dạng chính xác sau khi kết thúc phiên.</td></tr>
+          <tr><td><code>elapsed_seconds</code></td><td><code>NUMERIC(8,2)</code></td><td><code>&gt;= 0</code></td><td>Thời lượng trả lời thực tế của ứng viên tính bằng giây (tối đa 180 giây mỗi câu).</td></tr>
+          <tr><td><code>timed_out</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Nhận giá trị <code>TRUE</code> nếu lượt trả lời tự động dừng do hết thời gian tối đa 180 giây.</td></tr>
+          <tr><td><code>cv_based</code></td><td><code>BOOLEAN</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT FALSE</code></td><td>Cho biết câu hỏi này có được đặt dựa trên dự án/kỹ năng trong CV của ứng viên hay không.</td></tr>
+          <tr><td><code>asked_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm hệ thống phát câu hỏi.</td></tr>
+          <tr><td><code>answered_at</code></td><td><code>TIMESTAMPTZ</code></td><td>—</td><td>Thời điểm ứng viên hoàn tất nộp câu trả lời.</td></tr></tbody></table></div></article>
+        <article class="db-table-card" data-table="interview_reports" data-cluster="4"><p class="db-table-title"><strong>Bảng 27: <code>interview_reports</code></strong> — Lưu kết quả chấm điểm và nhận xét chi tiết sau khi kết thúc phiên phỏng vấn.</p><div class="table-wrap"><table class="data-table db-schema-table"><thead><tr><th>Thuộc tính</th><th>Kiểu</th><th>Ràng buộc</th><th>Diễn giải</th></tr></thead><tbody><tr><td><code>session_id</code></td><td><code>UUID</code></td><td><code class="key-badge key-pk">PK</code>, <code class="key-badge key-fk">FK → interview_sessions.id (CASCADE)</code></td><td>Mã phiên phỏng vấn tương ứng (mỗi phiên có tối đa một báo cáo tổng kết).</td></tr>
+          <tr><td><code>technical_score</code></td><td><code>NUMERIC(5,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (technical_score BETWEEN 0 AND 100)</code></td><td>Điểm đánh giá kiến thức chuyên môn (chiếm trọng số 50%).</td></tr>
+          <tr><td><code>problem_solving_score</code></td><td><code>NUMERIC(5,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (problem_solving_score BETWEEN 0 AND 100)</code></td><td>Điểm đánh giá tư duy giải quyết vấn đề (chiếm trọng số 30%).</td></tr>
+          <tr><td><code>communication_score</code></td><td><code>NUMERIC(5,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (communication_score BETWEEN 0 AND 100)</code></td><td>Điểm đánh giá khả năng trình bày và phản xạ giao tiếp (chiếm trọng số 20%).</td></tr>
+          <tr><td><code>overall_score</code></td><td><code>NUMERIC(5,2)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>CHECK (overall_score BETWEEN 0 AND 100)</code></td><td>Điểm tổng kết tính theo công thức trọng số cố định từ ba tiêu chí trên.</td></tr>
+          <tr><td><code>band</code></td><td><code>VARCHAR(10)</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>IN (&#x27;RED&#x27;,&#x27;YELLOW&#x27;,&#x27;GREEN&#x27;)</code></td><td>Mức xếp loại kết quả luyện tập theo thang màu: cần cải thiện nhiều (<code>RED</code>), đạt mức khá (<code>YELLOW</code>) hoặc tốt (<code>GREEN</code>).</td></tr>
+          <tr><td><code>strengths</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(strengths) = &#x27;array&#x27;)</code></td><td>Danh sách các điểm mạnh ghi nhận được qua phần trả lời của ứng viên.</td></tr>
+          <tr><td><code>knowledge_gaps</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(knowledge_gaps) = &#x27;array&#x27;)</code></td><td>Danh sách các phần kiến thức ứng viên trả lời chưa rõ hoặc còn thiếu.</td></tr>
+          <tr><td><code>suggested_answers</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(suggested_answers) = &#x27;array&#x27;)</code></td><td>Gợi ý cách trả lời đầy đủ và thuyết phục hơn cho từng câu hỏi trong phiên.</td></tr>
+          <tr><td><code>review_topics</code></td><td><code>JSONB</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT &#x27;[]&#x27;</code>, <code>CHECK (jsonb_typeof(review_topics) = &#x27;array&#x27;)</code></td><td>Danh sách các chủ đề kiến thức trọng tâm ứng viên nên ôn tập thêm.</td></tr>
+          <tr><td><code>recommendation</code></td><td><code>TEXT</code></td><td><code class="key-badge key-nn">NOT NULL</code></td><td>Lời khuyên tổng quát dành cho ứng viên sau buổi luyện phỏng vấn.</td></tr>
+          <tr><td><code>created_at</code></td><td><code>TIMESTAMPTZ</code></td><td><code class="key-badge key-nn">NOT NULL</code>, <code>DEFAULT NOW()</code></td><td>Thời điểm tạo xong báo cáo tổng kết.</td></tr></tbody></table></div></article>
       </details>
     </main>
   </div>
@@ -895,11 +1249,11 @@
   <script>
     /* =======================================================================
        Script tương tác 100% offline cho Design_Report.html (Visual-First)
-       Sinh Sidebar mục lục, thanh nhảy 10 sơ đồ, chuyển tab sơ đồ cụm ERD,
+       Sinh mục lục nổi, thanh nhảy 10 sơ đồ, chuyển tab sơ đồ cụm ERD,
        lọc/tìm kiếm 27 bảng CSDL, Lightbox phóng to và bung toàn bộ khi in A4.
        ======================================================================= */
     document.addEventListener("DOMContentLoaded", () => {
-      buildSidebarAndTopbar();
+      setupReportNavigation();
       buildQuickDiagramBar();
       setupScrollSpyAndProgress();
       setupClusterDiagramTabs();
@@ -907,17 +1261,6 @@
       setupLightbox();
       setupPrintAccordionExpansion();
     });
-
-    /**
-     * Đọc an toàn giá trị lưu trong localStorage (tránh lỗi trên môi trường file:// bị chặn storage).
-     */
-    function safeStorageGet(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch (_err) {
-        return null;
-      }
-    }
 
     /**
      * Ghi an toàn giá trị vào localStorage.
@@ -930,106 +1273,45 @@
       }
     }
 
-    /**
-     * Chuyển đổi giữa chế độ Sáng và chế độ Tối, đồng thời cập nhật nhãn nút điều khiển.
-     */
-    function toggleTheme() {
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      const next = isDark ? "light" : "dark";
-      if (next === "dark") {
-        document.documentElement.setAttribute("data-theme", "dark");
-      } else {
-        document.documentElement.removeAttribute("data-theme");
+    /** Nối thanh điều hướng với các tiêu đề, tùy chọn màu và chức năng in của trình duyệt. */
+    function setupReportNavigation() {
+      const outline = document.getElementById("outline");
+      const nav = document.getElementById("outline-list");
+      const themeButton = document.getElementById("theme-toggle-btn");
+
+      // Hiện tên chế độ sắp chuyển đến và ghi nhớ lựa chọn cho lần mở sau.
+      function updateThemeLabel() {
+        themeButton.textContent = document.documentElement.dataset.theme === "dark" ? "☀ Sáng" : "☾ Tối";
       }
-      safeStorageSet("hireus-pa03-theme", next);
-      const btn = document.getElementById("theme-toggle-btn");
-      if (btn) btn.textContent = next === "dark" ? "Chế độ Sáng" : "Chế độ Tối";
-    }
-
-    /**
-     * Sinh Sidebar mục lục cố định, nút đổi theme, nút xuất PDF A4 và topbar cho màn hình di động.
-     */
-    function buildSidebarAndTopbar() {
-      const sidebar = document.getElementById("sidebar");
-      const root = document.getElementById("sidebar-root");
-      const topbar = document.getElementById("mobile-topbar");
-      const backdrop = document.getElementById("mobile-backdrop");
-      if (!root || !sidebar) return;
-
-      function setMobileMenu(open) {
-        sidebar.classList.toggle("open", open);
-        if (backdrop) backdrop.classList.toggle("open", open);
-      }
-
-      const brand = document.createElement("div");
-      brand.className = "sb-brand";
-      brand.innerHTML =
-        '<div class="sb-brand-title">HireUS Tools — PA03</div>' +
-        '<div class="sb-brand-sub">Tài liệu Thiết kế v1.0 · Nhóm 02</div>';
-      root.appendChild(brand);
-
-      const actions = document.createElement("div");
-      actions.className = "sb-actions";
-
-      const themeBtn = document.createElement("button");
-      themeBtn.id = "theme-toggle-btn";
-      themeBtn.className = "sb-btn";
-      themeBtn.type = "button";
-      themeBtn.textContent =
-        document.documentElement.getAttribute("data-theme") === "dark" ? "Chế độ Sáng" : "Chế độ Tối";
-      themeBtn.addEventListener("click", toggleTheme);
-
-      const printBtn = document.createElement("button");
-      printBtn.className = "sb-btn sb-btn-primary";
-      printBtn.type = "button";
-      printBtn.textContent = "Xuất PDF (A4)";
-      printBtn.addEventListener("click", () => {
-        /* Mở sẵn toàn bộ cụm bảng trước khi gọi hộp thoại in của trình duyệt */
-        document.querySelectorAll("details.db-cluster-group").forEach((g) => (g.open = true));
-        window.print();
+      updateThemeLabel();
+      themeButton.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        safeStorageSet("hireus-pa03-theme", next);
+        updateThemeLabel();
       });
+      // Sự kiện beforeprint mở đủ các bảng, afterprint khôi phục trạng thái đọc.
+      document.getElementById("print-btn").addEventListener("click", () => window.print());
 
-      actions.append(themeBtn, printBtn);
-      root.appendChild(actions);
-
-      const nav = document.createElement("nav");
-      nav.className = "sb-nav";
-      document.querySelectorAll("#main-content > h2, #main-content > h3").forEach((h, idx) => {
-        let targetId = "";
-        const prev = h.previousElementSibling;
-        if (prev && prev.classList.contains("anchor-target") && prev.id) {
-          targetId = prev.id;
-        } else {
-          targetId = "sec-auto-" + idx;
-          h.id = targetId;
+      // Dùng chung các mốc với mục lục Markdown để liên kết cấp mục và cấp con luôn đúng.
+      for (const heading of document.querySelectorAll("#main-content > h2, #main-content > h3")) {
+        const id = heading.previousElementSibling.id;
+        const link = document.createElement("a");
+        link.href = "#" + id;
+        link.dataset.target = id;
+        link.className = "sb-link lvl-" + heading.tagName.slice(1);
+        link.textContent = heading.textContent;
+        nav.appendChild(link);
+      }
+      // Gấp mục lục sau khi chọn liên kết, bấm ra ngoài hoặc nhấn Escape.
+      document.addEventListener("click", (event) => {
+        if (!outline.contains(event.target) || nav.contains(event.target)) outline.open = false;
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && outline.open) {
+          outline.open = false;
+          outline.querySelector("summary").focus();
         }
-        const a = document.createElement("a");
-        a.href = "#" + targetId;
-        a.className = "sb-link lvl-" + h.tagName.substring(1);
-        a.textContent = h.textContent.trim();
-        a.dataset.target = targetId;
-        a.addEventListener("click", () => setMobileMenu(false));
-        nav.appendChild(a);
-      });
-      root.appendChild(nav);
-
-      if (topbar) {
-        const titleSpan = document.createElement("strong");
-        titleSpan.textContent = "HireUS Tools · Thiết kế v1.0";
-        const menuBtn = document.createElement("button");
-        menuBtn.type = "button";
-        menuBtn.className = "sb-btn";
-        menuBtn.style.flex = "0 0 auto";
-        menuBtn.textContent = "Mục lục";
-        menuBtn.addEventListener("click", () => setMobileMenu(!sidebar.classList.contains("open")));
-        topbar.append(titleSpan, menuBtn);
-      }
-
-      if (backdrop) {
-        backdrop.addEventListener("click", () => setMobileMenu(false));
-      }
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") setMobileMenu(false);
       });
     }
 
@@ -1043,11 +1325,6 @@
 
       const bar = document.createElement("div");
       bar.className = "quick-diagram-bar";
-      const label = document.createElement("span");
-      label.className = "quick-diagram-label";
-      label.textContent = "Xem nhanh 10 sơ đồ:";
-      bar.appendChild(label);
-
       figures.forEach((fig) => {
         const btn = document.createElement("button");
         btn.type = "button";
